@@ -1,0 +1,13 @@
+{
+  "name": "historia-estrategica",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor de simulación de Historia Estratégica — David Studios Games",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
