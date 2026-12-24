@@ -1,0 +1,28 @@
+name: Pruebas del motor
+
+on:
+  push:
+    paths:
+      - "historia-estrategica/**"
+      - ".github/workflows/test-historia.yml"
+  pull_request:
+    paths:
+      - "historia-estrategica/**"
+      - ".github/workflows/test-historia.yml"
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: historia-estrategica
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ejecutar pruebas automáticas
+        run: npm test
