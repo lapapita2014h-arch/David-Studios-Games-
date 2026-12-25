@@ -25,7 +25,7 @@ Juego de estrategia por turnos centrado en decisiones nacionales, economía, dip
 ## Estado de modularización
 La primera separación del motor está implementada en `historia-estrategica/src/`: el coordinador delega las reglas económicas y diplomáticas en módulos puros e independientes. Las pruebas cubren fondos, construcción, ingresos anuales, bonificación comercial, límites de opinión y ausencia de mutaciones del estado original.
 
-Esta separación pertenece al motor modular de `historia-estrategica/`; todavía no sustituye el simulador integrado de `historia-estrategica-v2/`.
+El adaptador `historia-estrategica-v2/modules/campaign-adapter.js` conecta reglas de inversión y propuestas diplomáticas con la campaña v2. La interfaz mantiene su formato de guardado y sus indicadores actuales; las operaciones del adaptador devuelven copias para evitar mutaciones parciales. La economía anual completa de v2 sigue usando su balance anterior hasta una migración específica y probada.
 
 ## Siguiente hito técnico
-Conectar el motor modular a una interfaz de campaña mediante un adaptador explícito y migrar una acción a la vez, conservando compatibilidad de partidas y pruebas de navegador.
+Migrar el balance económico de los turnos con una conversión explícita de escalas, después de validar la integración actual en navegador. Mantener los guardados antiguos compatibles y comparar resultados de campaña antes/después.
