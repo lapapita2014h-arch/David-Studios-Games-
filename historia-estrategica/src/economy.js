@@ -22,6 +22,18 @@ export function constructProject(country, projectId) {
   };
 }
 
+export function investInfrastructure(country, cost = 15, industryGain = 4, industryCap = 100) {
+  if (!country || !Number.isFinite(country.treasury) || !Number.isFinite(country.industry) ||
+      !Number.isFinite(cost) || cost < 0 || !Number.isFinite(industryGain) || industryGain <= 0 ||
+      !Number.isFinite(industryCap) || industryCap < 0) {
+    throw new Error("Parámetros de inversión inválidos.");
+  }
+  if (country.industry >= industryCap) throw new Error("La industria ya alcanzó el límite.");
+  if (country.treasury < cost) throw new Error("Fondos insuficientes.");
+  const gained = Math.min(industryGain, industryCap - country.industry);
+  return { ...country, treasury: country.treasury - cost, industry: country.industry + gained };
+}
+
 export function calculateAnnualBalance(country, completedResearch = []) {
   if (!country || !Number.isFinite(country.treasury) || !Number.isFinite(country.industry) ||
       !Number.isFinite(country.population) || !Number.isFinite(country.stability)) {
