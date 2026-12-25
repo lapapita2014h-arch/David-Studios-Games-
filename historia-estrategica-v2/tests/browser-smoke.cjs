@@ -33,6 +33,18 @@ const { chromium } = require("playwright");
     await page.locator("#date").waitFor();
     assert.match(await page.locator("#date").innerText(), /1836/);
 
+    await page.locator("#menuOpen").click();
+    const drawerText = await page.locator("#mainDrawer").innerText();
+    assert.match(drawerText, /PRESETS/);
+    assert.match(drawerText, /PARTIDAS/);
+    assert.match(drawerText, /COMUNIDADES/);
+    await page.locator("#menuClose").click();
+
+    for (const tab of ["country", "economy", "diplomacy", "technology", "events", "scenarios", "world"]) {
+      await page.locator('#nav button[data-tab="' + tab + '"]').click();
+      assert.equal(await page.locator("#tab-" + tab).isVisible(), true, "pestaña no visible: " + tab);
+    }
+
     await page.locator('#worldmap [data-country="Ecuador"]').click();
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
 
