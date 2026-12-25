@@ -199,6 +199,10 @@ const { chromium } = require("playwright");
     await page.locator("#closeTurnReport").click();
     assert.match(await page.locator("#date").innerText(), /Turno 2/);
     assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
+    await page.locator('#nav button[data-tab="diplomacy"]').click();
+    const npcDiplomacy = await page.locator("#relations").innerText();
+    assert.match(npcDiplomacy, /Francia/);
+    assert.match(npcDiplomacy, /Acuerdo de cooperación económica aceptado/);
 
     await page.locator("#save").click();
     const saved = await page.evaluate(() => Boolean(localStorage.getItem("historia-estrategica-slot-guardado-rapido")));
