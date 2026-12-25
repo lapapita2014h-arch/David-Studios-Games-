@@ -372,7 +372,7 @@ test("los guardados dañados no pueden introducir fechas, turnos o reglas invál
   assert.equal(restored.campaignLength, "standard");
   assert.equal(restored.rules, "historical");
   assert.equal(restored.scenario, "Campaña");
-  assert.deepEqual(restored.events, ["evento válido"]);
+  assert.equal(JSON.stringify(restored.events), JSON.stringify(["evento válido"]));
 });
 
 test("un guardado con nombres de países duplicados se rechaza sin alterar la partida", () => {
