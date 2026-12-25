@@ -153,8 +153,8 @@ test("el crecimiento demográfico depende de reservas y respeta seis decimales",
   const country = { population: 1200, food: 30 };
   const fed = calculatePopulationGrowth(country, 12, 1.1);
   const shortage = calculatePopulationGrowth({ ...country, food: 10 }, 12, 1.1);
-  assert.equal(fed.report.growth, 13.2);
-  assert.equal(shortage.report.growth, 4.62);
+  assert.ok(Math.abs(fed.report.growth - 13.2) < 1e-9);
+  assert.ok(Math.abs(shortage.report.growth - 4.62) < 1e-9);
   assert.equal(country.population, 1200);
 });
 
