@@ -45,6 +45,11 @@ const { chromium } = require("playwright");
       assert.equal(await page.locator("#tab-" + tab).isVisible(), true, "pestaña no visible: " + tab);
     }
 
+    await page.locator("#advisorOpen").click();
+    assert.equal(await page.locator("#advisorPanel").isVisible(), true);
+    assert.match(await page.locator("#advisorStatus").innerText(), /modelo externo no conectado/);
+    await page.locator("#advisorClose").click();
+
     await page.locator('#worldmap [data-country="Ecuador"]').click();
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
 
