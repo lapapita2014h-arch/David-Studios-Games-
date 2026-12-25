@@ -144,7 +144,7 @@ test("la IA no toma decisiones por el país del jugador, pero sí por países no
   game.api.resolveTurn();
   assert.equal(ecuador.industry, before + 1);
   assert.ok(ecuador.aiMemory.length >= memoryBefore + 1);
-  assert.ok(ecuador.aiMemory.some((entry) => /Amplió su capacidad productiva/.test(entry)));
+  assert.ok(ecuador.aiMemory.some((entry) => /Priorizó el desarrollo industrial/.test(entry)));
 });
 
 test("los cinco niveles de dificultad producen resultados distintos en turnos mensuales", () => {
