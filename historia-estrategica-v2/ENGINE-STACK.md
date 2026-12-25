@@ -51,11 +51,11 @@ El objetivo de contexto de hasta 2,5 millones de palabras se implementará media
 
 ### MapLibre GL JS — motor cartográfico
 
-- MapLibre ya está integrado en el mapa principal: carga límites ADM0 GeoJSON desde geoBoundaries, permite seleccionar países y controla el zoom.
-- El estilo de teselas de demostración solo aporta el mapa base; las fronteras políticas se cargan por separado desde geoBoundaries.
-- Cada geometría seleccionable conserva nombre, ISO, año representado, identificador, URL de origen y licencia declarada por geoBoundaries; la selección muestra el año y la licencia.
-- Se comprobó que el catálogo ADM0 responde en vivo. La ficha de Ecuador declara año representado 2011 y licencia CC0; por ello no debe confundirse con una frontera histórica ni asumirse que representa automáticamente el año 2026.
-- El SVG ADM0 se conserva como respaldo si MapLibre o el estilo base no están disponibles.
+- MapLibre ya está integrado en el mapa principal y carga geometrías políticas GeoJSON independientes del mapa físico.
+- La base visual usa teselas raster de OpenTopoMap (relieve, terreno y océanos), con atribución visible de OpenStreetMap, SRTM y OpenTopoMap.
+- Los seis presets cambian el conjunto político: 1836 usa 1815 como referencia aproximada; 1914 y 1945 usan sus conjuntos históricos; 1936 usa 1938 con correcciones preliminares; 1991 usa 1994 como aproximación; 2026 usa Natural Earth contemporáneo.
+- Cada geometría conserva nombre territorial, entidad soberana/administradora, año real de la fuente y licencia/procedencia; la interfaz informa de las aproximaciones.
+- El SVG permanece como respaldo, pero la cobertura y el aspecto del mapa deben validarse con las teselas reales en distintos dispositivos.
 - Las pruebas automatizadas pasan con fixtures y dobles de prueba; falta una comprobación visual de extremo a extremo con la biblioteca real y pruebas de rendimiento con cobertura mundial completa.
 
 ### PixiJS — capa gráfica 2D
@@ -106,20 +106,20 @@ Una función solo pasa a la campaña principal cuando:
 - no convierte datos desconocidos en datos ficticios;
 - sus interacciones principales han sido probadas en navegador real o automatizado.
 
-La rama incorpora ahora un mapa histórico interactivo en MapLibre basado en `world_1938.geojson` de historical-basemaps (licencia GPL-3.0), con ajustes iniciales para representar Etiopía independiente, Mesopotamia como Iraq y Austria separada de Alemania. El contorno de Austria se aproxima con geoBoundaries contemporáneo. **No es todavía una reconstrucción exacta de 1 de enero de 1936**: faltan revisar otros cambios de 1930–1938, territorios dependientes, fronteras disputadas y las fechas de soberanía. La interfaz identifica la base 1938 y las correcciones para no presentar el dato como exacto. La comprobación móvil del commit que incorpora este mapa debe terminar antes de darla por validada. La publicación de GitHub Pages continúa fallando y GitHub no está entregando registros descargables del trabajo, por lo que no se puede atribuir una causa confirmada ni afirmar que haya una versión publicada. El usuario ya indicó que seleccionó GitHub Actions como origen de Pages; no se debe pedirle que repita ese ajuste sin nueva evidencia.
+La rama incorpora una base física de relieve mediante teselas OpenTopoMap y conjuntos políticos seleccionables por preset. Las fuentes configuradas son: `world_1815.geojson` como aproximación para 1836; `world_1914.geojson`; `world_1938.geojson` como aproximación para 1936; `world_1945.geojson`; `world_1994.geojson` como aproximación para 1991; y Natural Earth `ne_10m_admin_0_countries.geojson` como referencia contemporánea para 2026. Las geometrías de historical-basemaps usan GPL-3.0; Natural Earth es de dominio público; OpenTopoMap exige mantener su atribución. Para 1936 siguen aplicándose correcciones preliminares para Etiopía, Iraq y Austria, esta última con geometría contemporánea aproximada. **Esto integra seis capas cartográficas distintas, no seis reconstrucciones perfectas**: deben revisarse fronteras, colonias, mandatos, protectorados, imperios, entidades disputadas y reconocimiento político por cada fecha. Las pruebas automatizadas deben completarse y no sustituyen la validación visual con servicios reales.
 
 ## 7. Estado conocido de los componentes
 
 | Componente | Estado honesto |
 |---|---|
-| Mapa histórico de referencia 1936 | MapLibre con base historical-basemaps 1938 y correcciones iniciales para Etiopía, Iraq y Austria; interactivo, pero aún no es una reconstrucción completa y exacta de 1936 |
+| Cartografía de seis presets | Capas distintas 1815/1914/1938/1945/1994/Natural Earth 2026 sobre OpenTopoMap; varias fechas son aproximaciones y requieren revisión histórica |
 | Carga de provincias ADM1 | Implementada; cobertura y geometrías dependen de la fuente |
 | MapLibre en mapa principal | Integrado; metadatos de procedencia y licencia visibles al seleccionar; pendiente validación visual real y rendimiento |
 | Godot 4.8 | Evaluación futura; no integrado |
 | PixiJS en mapa principal | Integrado como overlay de marcadores; falta validación visual con biblioteca real y más capas de juego |
 | Asesor local | Demostración heurística; no es un LLM conectado |
 | IA externa y especialistas | Arquitectura definida; proveedor y servidor aún no conectados |
-| Fronteras específicas de las seis eras | Pendientes de integrar y verificar por periodo |
+| Fronteras específicas de las seis eras | Fuentes distintas integradas; pendiente verificación histórica de soberanía, colonias, mandatos, protectorados y disputas |
 | Economía, diplomacia y resolución de turnos | Prototipo existente; la diplomacia NPC ya tiene propuestas aceptadas/rechazadas con costes, cambios bilaterales e historial; no equivale todavía a una simulación histórica completa |
 
 ## 8. Orden de implementación
@@ -132,12 +132,15 @@ La rama incorpora ahora un mapa histórico interactivo en MapLibre basado en `wo
 
 ### Cartografía histórica integrada
 
-- Fuente de geometrías: historical-basemaps, archivo `world_1938.geojson`, de André Ourednik y colaboradores.
-- Licencia de los datos: GNU GPL-3.0. La atribución y la licencia deben mantenerse visibles en las distribuciones del mapa.
-- Correcciones preliminares de campaña 1936: Etiopía se trata como independiente, Mesopotamia se identifica como Iraq y Austria se separa visualmente de Alemania.
-- Los territorios se colorean por entidad política y tienen etiquetas con su nombre histórico; al seleccionarlos se distingue el territorio del poder soberano/administrador.
-- La geometría de Austria se aproxima con geoBoundaries contemporáneo; no se afirma que sea un límite histórico certificado.
-- Pendiente: verificar cada cambio de soberanía y frontera ocurrido entre 1930 y 1938, así como colonias, mandatos, protectorados, territorios disputados y estados con reconocimiento limitado.
+- Base física: OpenTopoMap raster, con relieve y atribución © OpenStreetMap contributors · SRTM · OpenTopoMap.
+- 1836: `world_1815.geojson` (aproximación de 21 años).
+- 1914: `world_1914.geojson` (año coincidente).
+- 1936: `world_1938.geojson` (aproximación de dos años), con correcciones preliminares para Etiopía, Iraq y Austria.
+- 1945: `world_1945.geojson` (año coincidente).
+- 1991: `world_1994.geojson` (aproximación de tres años).
+- 2026: Natural Earth `ne_10m_admin_0_countries.geojson` (referencia contemporánea).
+- Los datos de historical-basemaps se distribuyen bajo GNU GPL-3.0; Natural Earth es de dominio público. Mantener atribuciones y licencias en la aplicación.
+- Las capas diferencian el nombre del territorio de la entidad soberana/administradora cuando la fuente lo permite. Aún no constituyen una base histórica verificada exhaustivamente para cada reino, imperio, colonia, protectorado, mandato, territorio disputado o estado de reconocimiento limitado.
 
 ## 9. Referencias oficiales
 
