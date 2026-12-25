@@ -128,39 +128,9 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 </div><hr style="border-color:var(--line);margin:14px 0"><h3>Países</h3><div class="countrylist" id="countries"></div></aside>
 <main>
 <section class="section active" id="tab-world"><div class="mapbox"><div class="maphead"><strong>Mapa estratégico · Vista regional</strong><div class="row"><select id="layer"><option value="ecuador-claim" selected>Ecuador amazónico · escenario alternativo</option><option value="political">Político</option><option value="terrain">Terreno</option><option value="resources">Recursos</option></select><button id="zoomIn">＋</button><button id="zoomOut">－</button></div></div>
-<svg class="map" id="worldmap" viewBox="0 0 900 520" role="img" aria-label="Mapa esquemático original de regiones del mundo">
-<rect width="900" height="520" fill="#19313b"/><text x="180" y="90" class="ocean-label">OCÉANO PACÍFICO</text><text x="620" y="430" class="ocean-label">OCÉANO ATLÁNTICO</text>
-<g id="maplands">
-<path class="land" data-country="Canadá" d="M100 80 L180 45 270 60 320 110 290 165 220 180 150 155 90 125Z"/>
-<path class="land" data-country="Estados Unidos" d="M125 165 L220 180 290 165 330 205 285 245 190 240 130 215Z"/>
-<path class="land" data-country="México" d="M190 245 L285 250 315 280 280 310 245 295 220 270Z"/>
-<path class="land" data-country="Colombia" d="M350 235 L382 230 400 252 385 275 360 270Z"/>
-<path class="land" data-country="Ecuador" d="M348 270 L363 269 369 286 355 293Z"/>
-<path class="land" data-country="Perú" d="M360 294 L390 282 410 310 400 345 375 350 360 325Z"/>
-<path class="land" data-country="Brasil" d="M390 285 L455 265 510 300 505 375 465 445 425 420 400 355Z"/>
-<path class="land" data-country="Argentina" d="M425 425 L465 445 455 490 430 485 410 450Z"/>
-<path class="land" data-country="Reino Unido" d="M470 120 L490 105 500 130 485 150Z"/>
-<path class="land" data-country="Francia" d="M500 155 L545 150 555 180 525 195 495 180Z"/>
-<path class="land" data-country="España" d="M470 195 L515 195 525 220 490 230 465 215Z"/>
-<path class="land" data-country="Alemania" d="M545 140 L580 135 590 175 560 185 545 165Z"/>
-<path class="land" data-country="Rusia" d="M590 80 L730 65 825 110 790 190 680 175 610 145Z"/>
-<path class="land" data-country="China" d="M690 205 L770 190 820 230 785 280 710 275 675 245Z"/>
-<path class="land" data-country="India" d="M640 250 L685 265 680 330 650 315 625 280Z"/>
-<path class="land" data-country="Japón" d="M825 230 L840 245 835 280 820 265Z"/>
-<path class="land" data-country="Egipto" d="M560 245 L595 240 605 275 575 285Z"/>
-<path class="land" data-country="Etiopía" d="M595 300 L630 290 650 325 620 350 590 330Z"/>
-<path class="land" data-country="Sudáfrica" d="M570 410 L620 405 640 440 600 465 565 445Z"/>
-<path class="land" data-country="Australia" d="M755 390 L825 380 855 420 820 455 770 445 740 420Z"/>
-</g><g class="maplabel"><text x="185" y="125">Canadá</text><text x="205" y="210">EE. UU.</text><text x="365" y="246">Colombia</text><text x="338" y="286">Ecuador</text><text x="375" y="324">Perú</text><text x="440" y="345">Brasil</text><text x="430" y="465">Argentina</text><text x="515" y="175">Francia</text><text x="700" y="240">China</text><text x="770" y="420">Australia</text></g><g id="ecuadorAmazonOverlay" pointer-events="none">
-<path d="M365 281 L383 271 L405 273 L423 287 L433 303 L421 318 L400 316 L381 303 L369 294 Z" fill="#d8b45e" fill-opacity=".48" stroke="#f3d78f" stroke-width="2.2" stroke-dasharray="6 4"/>
-<path d="M420 293 L444 286 L465 297 L474 313 L462 326 L441 326 L426 313 Z" fill="#d8b45e" fill-opacity=".48" stroke="#f3d78f" stroke-width="2.2" stroke-dasharray="6 4"/>
-<path d="M430 328 L450 320 L470 330 L472 346 L457 358 L439 350 Z" fill="#d8b45e" fill-opacity=".48" stroke="#f3d78f" stroke-width="2.2" stroke-dasharray="6 4"/>
-<g fill="#fff0c5" font-size="9" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#25343a" stroke-width="2">
-<text x="395" y="292">Amazonía reclamada</text>
-<text x="449" y="306">Alto Solimões</text>
-<text x="454" y="345">Mapari</text>
-</g></g></svg></div>
-<div class="notice" id="mapNote">Capa alternativa de campaña: Ecuador aparece extendido hacia sectores del Alto Solimões y Mapari. El sombreado es una representación esquemática para el juego, no una frontera histórica internacional verificada ni prueba de control efectivo.</div><div class="panel" id="provincePanel"><h3>Divisiones administrativas globales</h3><p class="muted" id="adminCountNote">Catálogo administrativo contemporáneo; geometrías pendientes.</p><div class="row"><button id="loadGlobalAdmin" class="primary">Consultar catálogo ADM1</button><button id="load13000Admin" class="primary">Cargar provincias del mundo</button></div><div class="row"><div style="flex:1"><label for="adminLevelSelect">Nivel administrativo</label><select id="adminLevelSelect"><option value="ADM1">ADM1 · Provincias, estados y equivalentes</option></select></div><div style="flex:1"><label for="adminCountrySelect">País</label><select id="adminCountrySelect"></select></div></div><div class="countrylist" id="provinceList"></div><svg id="adminGeoMap" viewBox="0 0 900 420" role="img" aria-label="Geometrías administrativas del país seleccionado" style="width:100%;height:300px;background:#12232b;border:1px solid #36505d;border-radius:7px;margin-top:8px;display:none"></svg><div class="notice" id="provinceInfo" aria-live="polite"></div></div></section>
+<svg class="map" id="worldmap" viewBox="0 0 900 520" role="img" aria-label="Mapa geográfico mundial con fronteras nacionales reales">
+<rect width="900" height="520" fill="#102b3a"/><g id="maplands"><text x="450" y="255" text-anchor="middle" fill="#d5e0e5" font-size="18">Cargando cartografía mundial real…</text></g></svg></div>
+<div class="notice" id="mapNote">Cartografía mundial geográfica · fronteras nacionales ADM0. Fuente: geoBoundaries gbOpen. Selecciona un país en el mapa para identificarlo.</div><div class="panel" id="provincePanel"><h3>Divisiones administrativas globales</h3><p class="muted" id="adminCountNote">Catálogo administrativo contemporáneo; geometrías pendientes.</p><div class="row"><button id="loadGlobalAdmin" class="primary">Consultar catálogo ADM1</button><button id="load13000Admin" class="primary">Cargar provincias del mundo</button></div><div class="row"><div style="flex:1"><label for="adminLevelSelect">Nivel administrativo</label><select id="adminLevelSelect"><option value="ADM1">ADM1 · Provincias, estados y equivalentes</option></select></div><div style="flex:1"><label for="adminCountrySelect">País</label><select id="adminCountrySelect"></select></div></div><div class="countrylist" id="provinceList"></div><svg id="adminGeoMap" viewBox="0 0 900 420" role="img" aria-label="Geometrías administrativas del país seleccionado" style="width:100%;height:300px;background:#12232b;border:1px solid #36505d;border-radius:7px;margin-top:8px;display:none"></svg><div class="notice" id="provinceInfo" aria-live="polite"></div></div></section>
 <section class="section" id="tab-country"><div class="panel"><h2>País y gobierno</h2><div id="countryInfo"></div><div class="row"><button id="reform">Impulsar reformas</button><button id="stability">Promover estabilidad</button></div></div></section>
 <section class="section" id="tab-economy"><div class="panel"><h2>Economía nacional</h2><div class="cards" id="economyInfo"></div><div class="notice">Las decisiones económicas consumen presupuesto y pueden cambiar la estabilidad del país.</div><button id="invest">Invertir en infraestructura (−15)</button></div></section>
 <section class="section" id="tab-diplomacy"><div class="panel"><h2>Diplomacia</h2><p class="muted">Selecciona otro país y mejora o deteriora las relaciones mediante decisiones políticas.</p><div class="row"><select id="dipTarget"></select><button id="diplomacyAction">Proponer acuerdo (−5)</button></div><h3>Acuerdos de dependencia</h3><p class="muted">Negocia acuerdos voluntarios. Requieren relaciones suficientes y recursos; no representan anexiones ni control militar.</p><div class="row"><select id="subjectType"><option value="vassal">Vasallo · autonomía interna</option><option value="puppet">Títere · autonomía limitada</option><option value="satellite">Satélite · política exterior alineada</option></select><button id="subjectAction">Negociar estatus</button></div><div class="row"><button id="independenceAction">Reconocer independencia</button></div><div id="subjectInfo"></div><div id="relations"></div></div></section>
@@ -319,6 +289,7 @@ selectedAdminCountry=preferred.boundaryName;
 geoAdminFeatures=geoAdminAllUnits.filter(f=>f.properties?.__country===selectedAdminCountry);
 selectedProvince=geoAdminFeatures[0]?.properties?.shapeName||geoAdminFeatures[0]?.properties?.shapeGroup||"";
 $("adminLevelSelect").value="ADM1";drawAdminGeoMap(geoAdminFeatures);render();
+loadRealWorldMap();
 $("adminCountNote").textContent=loaded.length+" divisiones ADM1 · "+countries.length+" países · solo primer nivel administrativo.";
 $("provinceInfo").innerHTML="<strong>"+loaded.length+" divisiones ADM1 cargadas.</strong><p>Incluye provincias, estados, regiones o equivalentes de primer nivel. No incluye cantones, municipios, distritos ni subdivisiones inferiores. Fuente: geoBoundaries gbOpen ADM1; los años y licencias varían por país.</p>";
 button.textContent="Provincias ADM1 cargadas";
@@ -389,7 +360,33 @@ $("setupStart").onclick=()=>{const y=Number($("setupDate").value);if(!Number.isI
 
 /* Configuración de campaña desde presets */
 
-let zoom=1;$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};$("zoomOut").onclick=()=>{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};
+let zoom=1;
+// Mapa mundial real: polígonos nacionales ADM0 de geoBoundaries.
+let realWorldMapLoaded=false;
+function worldProject(lon,lat){const x=(lon+180)/360*900;const clamped=Math.max(-85,Math.min(85,lat));const y=(85-clamped)/170*520;return [x,y]}
+function worldRingPath(ring){if(!Array.isArray(ring)||ring.length<4)return "";return ring.map((pt,i)=>{const [x,y]=worldProject(pt[0],pt[1]);return (i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)}).join(" ")+" Z"}
+function worldGeometryPath(g){if(!g)return "";if(g.type==="Polygon")return (g.coordinates||[]).map(worldRingPath).join(" ");if(g.type==="MultiPolygon")return (g.coordinates||[]).flatMap(poly=>poly.map(worldRingPath)).join(" ");return ""}
+async function loadRealWorldMap(){
+ const layer=$("maplands");layer.innerHTML='<text x="450" y="255" text-anchor="middle" fill="#d5e0e5" font-size="18">Descargando fronteras nacionales reales…</text>';
+ try{
+  const metaRes=await fetch("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/");
+  if(!metaRes.ok)throw new Error("No se pudo obtener el catálogo ADM0 (HTTP "+metaRes.status+")");
+  const metadata=await metaRes.json();
+  if(!Array.isArray(metadata))throw new Error("Catálogo ADM0 inválido");
+  const countries=metadata.filter(m=>m.boundaryType==="ADM0"&&m.simplifiedGeometryGeoJSON);
+  const results=await Promise.allSettled(countries.map(async m=>{const r=await fetch(m.simplifiedGeometryGeoJSON);if(!r.ok)throw new Error("HTTP "+r.status);const g=await r.json();return {meta:m,features:Array.isArray(g.features)?g.features:[]}}));
+  const paths=[];
+  results.forEach(result=>{if(result.status!=="fulfilled")return;const {meta,features}=result.value;features.forEach(f=>{const d=worldGeometryPath(f.geometry);if(!d)return;const name=f.properties?.shapeName||f.properties?.shapeGroup||meta.boundaryName;paths.push('<path class="land world-country" data-country="'+esc(name)+'" data-iso="'+esc(meta.boundaryISO)+'" d="'+d+'" fill-rule="evenodd"><title>'+esc(name)+' · '+esc(meta.boundaryISO)+'</title></path>')})});
+  if(!paths.length)throw new Error("La fuente no entregó polígonos ADM0 utilizables");
+  layer.innerHTML='<g class="world-grid" stroke="#456070" stroke-width=".6" opacity=".35"><path d="M0 130H900M0 260H900M0 390H900M225 0V520M450 0V520M675 0V520" fill="none"/></g>'+paths.join("");
+  realWorldMapLoaded=true;
+  const ok=results.filter(x=>x.status==="fulfilled").length;
+  $("mapNote").textContent="Mapa mundial real cargado: "+paths.length+" polígonos nacionales · "+ok+" registros geográficos recibidos de "+countries.length+" países/territorios. Proyección equirectangular. Fuente: geoBoundaries gbOpen ADM0.";
+  document.querySelectorAll(".world-country").forEach(el=>el.classList.toggle("selected",el.dataset.country===state.selected));
+ }catch(error){layer.innerHTML='<text x="450" y="245" text-anchor="middle" fill="#f2d7a0" font-size="17">No se pudo cargar el mapa real.</text><text x="450" y="275" text-anchor="middle" fill="#d5e0e5" font-size="12">'+esc(error.message)+'</text><text x="450" y="300" text-anchor="middle" fill="#d5e0e5" font-size="12">Comprueba tu conexión y recarga la página.</text>';$("mapNote").textContent="La cartografía depende de la conexión a geoBoundaries. No se sustituye por figuras inventadas."}
+}
+
+$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};$("zoomOut").onclick=()=>{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};
 $("layer").onchange=e=>{document.querySelectorAll(".land").forEach(el=>{el.style.fill=e.target.value==="terrain"?"#6d7761":e.target.value==="resources"?"#82734e":""});$("ecuadorAmazonOverlay").style.display=e.target.value==="ecuador-claim"?"":"none";$("mapNote").textContent=e.target.value==="ecuador-claim"?"Capa alternativa de campaña: Ecuador aparece extendido hacia sectores del Alto Solimões y Mapari. El sombreado es esquemático, no una frontera internacional histórica verificada ni prueba de control efectivo.":"Selecciona una región o país para consultar su situación. El mapa base sigue siendo esquemático y no sustituye cartografía histórica detallada."};
 render();
 
