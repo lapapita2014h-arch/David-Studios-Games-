@@ -30,28 +30,36 @@ const { chromium } = require("playwright");
   await page.route("https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css", route => route.fulfill({status:200,contentType:"text/css",body:".maplibregl-ctrl{display:block}"}));
   await page.route("https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.js", route => route.fulfill({status:200,contentType:"application/javascript",body:"(()=>{\nclass FakeMap{\nconstructor(options){this.options=options;this.handlers={};this.zoom=options.zoom||1;this.container=document.getElementById(options.container);this.canvas=document.createElement('canvas');this.canvas.width=900;this.canvas.height=420;this.container.appendChild(this.canvas);window.__testMap=this;setTimeout(()=>this.emit('load',{}),0)}\nonce(name,fn){this.handlers['once:'+name]=fn;return this}\non(name,layerOrFn,fn){const cb=typeof layerOrFn==='function'?layerOrFn:fn;this.handlers[name+':'+(typeof layerOrFn==='string'?layerOrFn:'')]=cb;return this}\nemit(name,event){const cb=this.handlers['once:'+name];if(cb){delete this.handlers['once:'+name];cb(event)}}\naddControl(){return this} addSource(name,source){this.sources=this.sources||{};this.sources[name]=source;return this} addLayer(layer){this.layers=this.layers||{};this.layers[layer.id]=layer;return this}\nsetPaintProperty(){return this} getCanvas(){return this.canvas} getZoom(){return this.zoom} zoomTo(value){this.zoom=value;return this}\nproject(coords){return{x:coords[0]/180*this.container.clientWidth+this.container.clientWidth/2,y:this.container.clientHeight/2-coords[1]/90*this.container.clientHeight}}\nemitLayerClick(properties){this.handlers['click:country-fill']?.({features:[{properties}]})}\n} window.maplibregl={Map:FakeMap,NavigationControl:class{}}})();"}));
   await page.route("https://cdn.jsdelivr.net/npm/pixi.js@8.24.0/dist/pixi.min.js", route => route.fulfill({status:200,contentType:"application/javascript",body:"(()=>{\nclass Container{constructor(){this.children=[];this.position={set:(x,y)=>{this.x=x;this.y=y}};this.visible=true}addChild(child){this.children.push(child);return child}}\nclass Graphics{circle(){return this}fill(){return this}stroke(){return this}}\nclass Text{constructor(config){this.config=config;this.position={set:(x,y)=>{this.x=x;this.y=y}}}}\nclass Application{async init(){this.canvas=document.createElement('canvas');this.renderer={resize:()=>{}};this.stage=new Container();this.ticker={add:()=>{}}}}\nwindow.PIXI={Application,Container,Graphics,Text};})();"}));
-  page.route("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/", (route) =>
+  await page.route("https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1938.geojson", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/geo+json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({
+        type: "FeatureCollection",
+        features: [
+          { type: "Feature", properties: { NAME: "Ecuador", SUBJECTO: "Ecuador", PARTOF: "Ecuador" }, geometry: { type: "Polygon", coordinates: [[[-81, 1], [-75, 1], [-75, -5], [-81, -5], [-81, 1]]] } },
+          { type: "Feature", properties: { NAME: "Colombia", SUBJECTO: "Colombia", PARTOF: "Colombia" }, geometry: { type: "Polygon", coordinates: [[[-79, 13], [-66, 13], [-66, -5], [-79, -5], [-79, 13]]] } },
+          { type: "Feature", properties: { NAME: "France", SUBJECTO: "France", PARTOF: "France" }, geometry: { type: "Polygon", coordinates: [[[0, 50], [5, 50], [5, 45], [0, 45], [0, 50]]] } },
+          { type: "Feature", properties: { NAME: "Germany", SUBJECTO: "Germany", PARTOF: "Germany" }, geometry: { type: "Polygon", coordinates: [[[5, 55], [15, 55], [15, 47], [5, 47], [5, 55]]] } },
+          { type: "Feature", properties: { NAME: "Ethiopia (Italy)", SUBJECTO: "Italy", PARTOF: "Ethiopia (Italy)" }, geometry: { type: "Polygon", coordinates: [[[33, 15], [48, 15], [48, 3], [33, 3], [33, 15]]] } },
+          { type: "Feature", properties: { NAME: "Mesopotamia (GB)", SUBJECTO: "United Kingdom of Great Britain and Ireland", PARTOF: "Mesopotamia (GB)" }, geometry: { type: "Polygon", coordinates: [[[39, 37], [49, 37], [49, 29], [39, 29], [39, 37]]] } }
+        ]
+      })
+    })
+  );
+  await page.route("https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM0/", route =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
       headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify([
-        {
-          boundaryName: "Ecuador",
-          boundaryISO: "ECU",
-          boundaryType: "ADM0",
-          simplifiedGeometryGeoJSON: "https://fixtures.example/ecuador-adm0.geojson"
-        },
-        {
-          boundaryName: "Colombia",
-          boundaryISO: "COL",
-          boundaryType: "ADM0",
-          simplifiedGeometryGeoJSON: "https://fixtures.example/colombia-adm0.geojson"
-        }
-      ])
+      body: JSON.stringify([{
+        boundaryName: "Austria", boundaryISO: "AUT",
+        simplifiedGeometryGeoJSON: "https://fixtures.example/austria.geojson"
+      }])
     })
   );
-  await page.route("https://fixtures.example/ecuador-adm0.geojson", (route) =>
+  await page.route("https://fixtures.example/austria.geojson", route =>
     route.fulfill({
       status: 200,
       contentType: "application/geo+json",
@@ -59,24 +67,8 @@ const { chromium } = require("playwright");
       body: JSON.stringify({
         type: "FeatureCollection",
         features: [{
-          type: "Feature",
-          properties: { shapeName: "Ecuador" },
-          geometry: { type: "Polygon", coordinates: [[[-81, 1], [-75, 1], [-75, -5], [-81, -5], [-81, 1]]] }
-        }]
-      })
-    })
-  );
-  await page.route("https://fixtures.example/colombia-adm0.geojson", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/geo+json",
-      headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({
-        type: "FeatureCollection",
-        features: [{
-          type: "Feature",
-          properties: { shapeName: "Colombia" },
-          geometry: { type: "Polygon", coordinates: [[[-79, 13], [-66, 13], [-66, -5], [-79, -5], [-79, 13]]] }
+          type: "Feature", properties: { shapeName: "Austria" },
+          geometry: { type: "Polygon", coordinates: [[[9, 49], [17, 49], [17, 46], [9, 46], [9, 49]]] }
         }]
       })
     })
@@ -168,9 +160,9 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#orderResult").innerText(), /Orden ambigua/);
 
     await page.locator('#nav button[data-tab="world"]').click();
-    await page.locator("#mapNote").getByText(/MapLibre activo/).waitFor();
+    await page.locator("#mapNote").getByText(/Mapa histórico de referencia 1936/).waitFor();
     await page.locator("#mapNote").getByText(/PixiJS activa/).waitFor();
-    await page.evaluate(() => window.__testMap.emitLayerClick({strategicName:"Ecuador",strategicISO:"ECU"}));
+    await page.evaluate(() => window.__testMap.emitLayerClick({strategicName:"Ecuador",territoryName:"Ecuador",sourceYear:1938,sourceLicense:"GPL-3.0"}));
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
 
     await page.locator("#load13000Admin").click();
@@ -194,7 +186,7 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#subjectInfo").innerText(), /tributo 2\/turno/);
 
     await page.locator('#nav button[data-tab="world"]').click();
-    await page.evaluate(() => window.__testMap.emitLayerClick({strategicName:"Colombia",strategicISO:"COL"}));
+    await page.evaluate(() => window.__testMap.emitLayerClick({strategicName:"Colombia",territoryName:"Colombia",sourceYear:1938,sourceLicense:"GPL-3.0"}));
     await page.locator("#next").click();
     await page.locator("#closeTurnReport").click();
     assert.match(await page.locator("#date").innerText(), /Turno 2/);
