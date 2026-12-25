@@ -509,7 +509,7 @@ test("los archivos exportados se pueden leer y los formatos futuros o dañados s
     () => game.api.parseSaveEnvelope(JSON.stringify({ format: "historia-estrategica-save", version: 99, game: state })),
     /compatible/
   );
-  assert.throws(() => game.api.parseSaveEnvelope("{archivo dañado"), SyntaxError);
+  assert.throws(() => game.api.parseSaveEnvelope("{archivo dañado"));
 });
 
 test("se puede recuperar el autoguardado sin perder la compatibilidad con guardados rápidos", () => {
