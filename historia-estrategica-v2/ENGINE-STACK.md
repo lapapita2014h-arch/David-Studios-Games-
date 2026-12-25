@@ -51,17 +51,16 @@ El objetivo de contexto de hasta 2,5 millones de palabras se implementará media
 
 ### MapLibre GL JS — motor cartográfico
 
-- Motor principal previsto para mapa, cámara, zoom, desplazamiento, capas y eventos geográficos.
-- Las teselas de mapa base y las fronteras oficiales son fuentes distintas; no confundir una capa visual de demostración con datos de límites políticos.
-- Las fronteras nacionales y provinciales se cargarán como GeoJSON verificado, con fuente, fecha, nivel y licencia.
-- El laboratorio inicial está en `engine-lab.html`. Es una prueba aislada y todavía no reemplaza el mapa de la campaña principal.
-- El mapa SVG actual con datos ADM0 reales se conserva como respaldo hasta que la integración MapLibre supere pruebas funcionales y de rendimiento.
+- MapLibre ya está integrado en el mapa principal: carga límites ADM0 GeoJSON desde geoBoundaries, permite seleccionar países y controla el zoom.
+- El estilo de teselas de demostración solo aporta el mapa base; las fronteras políticas se cargan por separado desde geoBoundaries.
+- El SVG ADM0 se conserva como respaldo si MapLibre o el estilo base no están disponibles.
+- La integración pasó las pruebas automatizadas de navegador y móvil con datos simulados; falta validación visual con la fuente geográfica en vivo y pruebas de rendimiento con cobertura mundial completa.
 
 ### PixiJS — capa gráfica 2D
 
-- Capa GPU independiente para símbolos, marcadores, etiquetas, selección territorial, rutas y efectos.
-- Sus coordenadas visuales deben sincronizarse con la cámara cartográfica; no debe alterar ni sustituir geometrías geográficas.
-- El laboratorio inicial también está en `engine-lab.html`; no se anuncia como integrado en la campaña hasta completar esa sincronización y sus pruebas.
+- PixiJS ya está integrado como capa transparente sobre el mapa principal, sincronizando marcadores geográficos de Quito, Guayaquil y Cuenca con la cámara MapLibre.
+- Sus elementos son visuales y no alteran geometrías ni datos territoriales.
+- La integración pasó las pruebas automatizadas con un doble de prueba PixiJS; falta validación visual con la biblioteca real y ampliar las capas más allá de los marcadores.
 
 ### Godot 4.8 — posible evolución
 
