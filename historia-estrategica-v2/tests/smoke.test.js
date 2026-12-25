@@ -347,3 +347,40 @@ test("los nombres y perfiles cargados se escapan antes de mostrarse como HTML", 
   assert.ok(options.includes("&lt;img"));
   assert.ok(!options.includes("<img"));
 });
+
+
+test("los guardados dañados no pueden introducir fechas, turnos o reglas inválidas", () => {
+  const game = createGame();
+  const saved = JSON.parse(JSON.stringify(game.api.getState()));
+  saved.year = "no es un año";
+  saved.month = -10;
+  saved.turn = "NaN";
+  saved.difficulty = "extreme";
+  saved.turnLength = "week";
+  saved.campaignLength = "unlimited";
+  saved.rules = "unknown";
+  saved.scenario = { unsafe: true };
+  saved.events = [1, "evento válido", null];
+
+  assert.equal(game.api.restoreSavedState(JSON.stringify(saved)), true);
+  const restored = game.api.getState();
+  assert.equal(restored.year, 1836);
+  assert.equal(restored.month, 1);
+  assert.equal(restored.turn, 1);
+  assert.equal(restored.difficulty, "normal");
+  assert.equal(restored.turnLength, "month");
+  assert.equal(restored.campaignLength, "standard");
+  assert.equal(restored.rules, "historical");
+  assert.equal(restored.scenario, "Campaña");
+  assert.deepEqual(restored.events, ["evento válido"]);
+});
+
+test("un guardado con nombres de países duplicados se rechaza sin alterar la partida", () => {
+  const game = createGame();
+  const previous = game.api.getState();
+  const saved = JSON.parse(JSON.stringify(previous));
+  saved.countries[1].name = saved.countries[0].name;
+
+  assert.equal(game.api.restoreSavedState(JSON.stringify(saved)), false);
+  assert.equal(game.api.getState(), previous);
+});
