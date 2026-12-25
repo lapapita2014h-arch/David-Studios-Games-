@@ -441,7 +441,7 @@ async function loadRealWorldMap(){
  const layer=$("maplands");layer.innerHTML='<text x="450" y="255" text-anchor="middle" fill="#d5e0e5" font-size="18">Cargando mapa histórico de referencia 1936…</text>';
  try{
   const features=await loadHistorical1936Features(),paths=[];
-  for(const feature of features){const d=worldGeometryPath(feature.geometry);if(!d)continue;const p=feature.properties||{};paths.push('<path class="land world-country" data-country="'+esc(p.strategicName)+'" data-iso="'+esc(p.territoryName)+'" d="'+d+'" fill-rule="evenodd"><title>'+esc(p.territoryName)+' · '+esc(p.strategicName)+'</title></path>')}
+  for(const feature of features){const d=worldGeometryPath(feature.geometry);if(!d)continue;const p=feature.properties||{};paths.push('<path class="land world-country" style="fill:'+esc(p.strategicColor||historicalColor(p.strategicName))+'" data-country="'+esc(p.strategicName)+'" data-iso="'+esc(p.territoryName)+'" d="'+d+'" fill-rule="evenodd"><title>'+esc(p.territoryName)+' · '+esc(p.strategicName)+'</title></path>')}
   if(!paths.length)throw new Error("La fuente histórica no entregó geometrías dibujables");
   layer.innerHTML='<g class="world-grid" stroke="#49616a" stroke-width=".7" opacity=".5"><path d="M0 130H900 M0 260H900 M0 390H900 M225 0V520 M450 0V520 M675 0V520"/></g>'+paths.join("");
   $("mapNote").textContent="Mapa histórico de referencia 1936: "+features.length+" polígonos. Base vectorial 1938 con ajustes iniciales para Etiopía, Mesopotamia/Iraq y Austria; contorno de Austria aproximado. Fuente: historical-basemaps, licencia GPL-3.0.";
@@ -450,7 +450,7 @@ async function loadRealWorldMap(){
 }
 function updateSelectedCountryLayer(){
  if(!strategicMapReady||!strategicMap)return;
- strategicMap.setPaintProperty("country-fill","fill-color",["case",["==",["get","strategicName"],state.selected],"#b48a48","#596d5d"]);
+ strategicMap.setPaintProperty("country-fill","fill-color",["case",["==",["get","strategicName"],state.selected],"#d0a451",["get","strategicColor"]]);
  strategicMap.setPaintProperty("country-fill","fill-outline-color",["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]);
 }
 function syncPixiMarkers(){
@@ -500,10 +500,15 @@ function historicalOwner(feature){
  const aliases={"United Kingdom of Great Britain and Ireland":"United Kingdom","Great Britain":"United Kingdom"};
  return aliases[raw]||raw;
 }
+function historicalColor(owner){
+ const palette=["#b7a36b","#6e8d83","#a57c67","#718ba0","#a08baf","#9b9c69","#b27f88","#668e9c","#b69a70","#7d9870","#a27d9c","#788baf"];
+ let hash=0;for(let i=0;i<owner.length;i++)hash=(hash*31+owner.charCodeAt(i))>>>0;
+ return palette[hash%palette.length];
+}
 function decorateHistoricalFeature(feature){
  const p=feature.properties||{},territory=p.NAME||"Territorio";
  const owner=historicalOwner(feature);
- return {...feature,properties:{...p,strategicName:owner,territoryName:territory,sourceYear:1938,sourceLicense:HISTORICAL_MAP_LICENSE,sourceName:"historical-basemaps · world_1938.geojson",isDependent:owner!==territory}};
+ return {...feature,properties:{...p,strategicName:owner,territoryName:territory,strategicColor:historicalColor(owner),sourceYear:1938,sourceLicense:HISTORICAL_MAP_LICENSE,sourceName:"historical-basemaps · world_1938.geojson",isDependent:owner!==territory}};
 }
 async function loadHistorical1936Features(){
  const response=await fetch(HISTORICAL_MAP_URL);
@@ -516,7 +521,7 @@ async function loadHistorical1936Features(){
   const metaResponse=await fetch("https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM0/");
   if(metaResponse.ok){
    const meta=await metaResponse.json(),item=Array.isArray(meta)?meta.find(x=>x.boundaryISO==="AUT"&&x.simplifiedGeometryGeoJSON):null;
-   if(item){const geoResponse=await fetch(item.simplifiedGeometryGeoJSON);if(geoResponse.ok){const geo=await geoResponse.json();for(const feature of geo.features||[])features.push({...feature,properties:{...(feature.properties||{}),strategicName:"Austria",territoryName:"Austria",sourceYear:1936,sourceLicense:"geoBoundaries gbOpen · geometría contemporánea usada como aproximación",sourceName:"Austria · corrección cartográfica para 1936",isDependent:false}})}}
+   if(item){const geoResponse=await fetch(item.simplifiedGeometryGeoJSON);if(geoResponse.ok){const geo=await geoResponse.json();for(const feature of geo.features||[])features.push({...feature,properties:{...(feature.properties||{}),strategicName:"Austria",territoryName:"Austria",strategicColor:historicalColor("Austria"),sourceYear:1936,sourceLicense:"geoBoundaries gbOpen · geometría contemporánea usada como aproximación",sourceName:"Austria · corrección cartográfica para 1936",isDependent:false}})}}
   }
  }catch(error){console.warn("No se pudo aplicar la corrección del contorno de Austria:",error)}
  return features;
@@ -536,8 +541,9 @@ async function loadMapLibreWorldMap(){
  if(!features.length)throw new Error("La fuente histórica no entregó territorios");
  strategicCountriesGeoJSON={type:"FeatureCollection",features};
  strategicMap.addSource("strategic-countries",{type:"geojson",data:strategicCountriesGeoJSON,generateId:true});
- strategicMap.addLayer({id:"country-fill",type:"fill",source:"strategic-countries",paint:{"fill-color":["case",["==",["get","strategicName"],state.selected],"#b48a48",["boolean",["get","isDependent"],false],"#66745e","#596d5d"],"fill-opacity":0.94,"fill-outline-color":["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]}});
+ strategicMap.addLayer({id:"country-fill",type:"fill",source:"strategic-countries",paint:{"fill-color":["case",["==",["get","strategicName"],state.selected],"#d0a451",["get","strategicColor"]],"fill-opacity":0.94,"fill-outline-color":["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]}});
  strategicMap.addLayer({id:"country-outline",type:"line",source:"strategic-countries",paint:{"line-color":"#c2b58e","line-width":["interpolate",["linear"],["zoom"],1,0.35,5,1.15],"line-opacity":0.96}});
+ strategicMap.addLayer({id:"country-labels",type:"symbol",source:"strategic-countries",minzoom:1.7,layout:{"text-field":["get","territoryName"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],1.7,9,4,12,7,14],"text-max-width":8,"text-allow-overlap":false,"text-ignore-placement":false},paint:{"text-color":"#f3ead7","text-halo-color":"#18252a","text-halo-width":1.4,"text-halo-blur":0.4}});
  strategicMap.on("click","country-fill",event=>chooseMapCountry(event.features?.[0]?.properties));
  strategicMap.on("mouseenter","country-fill",()=>{strategicMap.getCanvas().style.cursor="pointer"});
  strategicMap.on("mouseleave","country-fill",()=>{strategicMap.getCanvas().style.cursor=""});
