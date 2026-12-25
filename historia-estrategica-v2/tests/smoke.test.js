@@ -1,0 +1,316 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
+const gameScript = scripts.join("\n");
+
+function createGame() {
+  const elements = new Map();
+  const documentListeners = new Map();
+  let createdElement = 0;
+
+  function getElement(id) {
+    if (!elements.has(id)) {
+      const listeners = new Map();
+      elements.set(id, {
+        id,
+        value: "",
+        textContent: "",
+        innerHTML: "",
+        dataset: {},
+        style: {},
+        attributes: {},
+        scrollTop: 0,
+        scrollHeight: 0,
+        classList: {
+          add() {},
+          remove() {},
+          toggle() {},
+          contains() { return false; }
+        },
+        addEventListener(name, callback) {
+          if (!listeners.has(name)) listeners.set(name, []);
+          listeners.get(name).push(callback);
+        },
+        setAttribute(name, value) { this.attributes[name] = value; },
+        appendChild() {},
+        focus() {},
+        closest() { return null; },
+        listeners
+      });
+    }
+    return elements.get(id);
+  }
+
+  const document = {
+    getElementById: getElement,
+    querySelectorAll() { return []; },
+    addEventListener(name, callback) {
+      if (!documentListeners.has(name)) documentListeners.set(name, []);
+      documentListeners.get(name).push(callback);
+    },
+    dispatchEvent(event) {
+      for (const callback of documentListeners.get(event.type) || []) callback(event);
+    },
+    createElement() {
+      return getElement("test-created-" + (++createdElement));
+    }
+  };
+
+  const localStorage = Object.create({
+    getItem(key) {
+      return Object.prototype.hasOwnProperty.call(this, key) ? this[key] : null;
+    },
+    setItem(key, value) { this[key] = String(value); },
+    removeItem(key) { delete this[key]; }
+  });
+
+  const alerts = [];
+  const context = vm.createContext({
+    document,
+    localStorage,
+    alert: (message) => alerts.push(String(message)),
+    confirm: () => true,
+    prompt: () => "Partida de prueba",
+    structuredClone,
+    Event: class Event {
+      constructor(type) { this.type = type; }
+    }
+  });
+
+  vm.runInContext(
+    gameScript + "\n;globalThis.__gameTest = { getState: () => state, resolveTurn, restoreSavedState, render, openCampaignSetup };",
+    context,
+    { timeout: 1500 }
+  );
+
+  return {
+    api: context.__gameTest,
+    elements,
+    document,
+    localStorage,
+    alerts
+  };
+}
+
+test("inicia con nueve países jugables y todos aparecen en el mapa", () => {
+  const game = createGame();
+  const countries = game.api.getState().countries.map((country) => country.name);
+  const mapCountries = [...html.matchAll(/data-country="([^"]+)"/g)].map((match) => match[1]);
+
+  assert.equal(countries.length, 9);
+  for (const country of countries) assert.ok(mapCountries.includes(country), country + " no aparece en el mapa");
+  assert.equal(game.api.getState().turnLength, "month");
+});
+
+test("los turnos mensuales, trimestrales y anuales avanzan correctamente", () => {
+  const game = createGame();
+  const state = game.api.getState();
+
+  game.api.resolveTurn();
+  assert.equal(state.month, 2);
+  assert.equal(state.year, 1836);
+
+  state.turnLength = "quarter";
+  game.api.resolveTurn();
+  assert.equal(state.month, 5);
+  assert.equal(state.year, 1836);
+
+  state.turnLength = "year";
+  game.api.resolveTurn();
+  assert.equal(state.month, 5);
+  assert.equal(state.year, 1837);
+});
+
+test("la IA no toma decisiones por el país del jugador, pero sí por países no jugables", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const ecuador = state.countries.find((country) => country.name === "Ecuador");
+  const industry = ecuador.industry;
+
+  game.api.resolveTurn();
+  assert.equal(ecuador.industry, industry);
+
+  state.player = "Colombia";
+  const before = ecuador.industry;
+  game.api.resolveTurn();
+  assert.equal(ecuador.industry, before + 1);
+});
+
+test("los cinco niveles de dificultad producen resultados distintos en turnos mensuales", () => {
+  const outcomes = [];
+  for (const difficulty of ["very-easy", "easy", "normal", "hard", "impossible"]) {
+    const game = createGame();
+    const state = game.api.getState();
+    state.difficulty = difficulty;
+    const ecuador = state.countries.find((country) => country.name === "Ecuador");
+
+    for (let turn = 0; turn < 12; turn++) game.api.resolveTurn();
+    outcomes.push({ difficulty, treasury: ecuador.treasury, population: ecuador.population });
+  }
+
+  for (let i = 1; i < outcomes.length; i++) {
+    assert.ok(outcomes[i - 1].treasury > outcomes[i].treasury, "tesoro no diferencia " + outcomes[i].difficulty);
+    assert.ok(outcomes[i - 1].population > outcomes[i].population, "población no diferencia " + outcomes[i].difficulty);
+  }
+});
+
+test("vasallo, títere y satélite exigen relaciones y cobran el coste correcto", () => {
+  const cases = [
+    { type: "vassal", relation: 20, cost: 18, tribute: 2 },
+    { type: "puppet", relation: 45, cost: 30, tribute: 3 },
+    { type: "satellite", relation: 15, cost: 12, tribute: 1 }
+  ];
+
+  for (const item of cases) {
+    const game = createGame();
+    const state = game.api.getState();
+    const player = state.countries.find((country) => country.name === "Ecuador");
+    const target = state.countries.find((country) => country.name === "Colombia");
+    target.ai = "diplomático";
+    target.relations.Ecuador = item.relation;
+    game.elements.get("dipTarget").value = "Colombia";
+    game.elements.get("subjectType").value = item.type;
+
+    const moneyBefore = player.treasury;
+    game.elements.get("subjectAction").onclick();
+
+    assert.equal(target.overlord, "Ecuador");
+    assert.equal(target.subjectType, item.type);
+    assert.equal(target.previousAi, "diplomático");
+    assert.equal(moneyBefore - player.treasury, item.cost);
+
+    target.treasury = 10;
+    const playerBeforeTurn = player.treasury;
+    game.api.resolveTurn();
+    assert.equal(target.treasury, Number((10 + 1.56 - item.tribute).toFixed(2)));
+    assert.equal(player.treasury, Number((playerBeforeTurn + 1.22 + item.tribute).toFixed(2)));
+
+    game.elements.get("independenceAction").onclick();
+    assert.equal(target.overlord, undefined);
+    assert.equal(target.subjectType, undefined);
+    assert.equal(target.ai, "diplomático");
+    assert.equal(target.previousAi, undefined);
+  }
+});
+
+test("una negociación rechazada por umbral o fondos no cambia la partida", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const player = state.countries.find((country) => country.name === "Ecuador");
+  const target = state.countries.find((country) => country.name === "Colombia");
+  game.elements.get("dipTarget").value = "Colombia";
+  game.elements.get("subjectType").value = "puppet";
+
+  target.relations.Ecuador = 44;
+  const initialMoney = player.treasury;
+  game.elements.get("subjectAction").onclick();
+  assert.equal(target.overlord, undefined);
+  assert.equal(player.treasury, initialMoney);
+
+  target.relations.Ecuador = 45;
+  player.treasury = 29;
+  game.elements.get("subjectAction").onclick();
+  assert.equal(target.overlord, undefined);
+  assert.equal(player.treasury, 29);
+});
+
+test("el guardado conserva dependencias y perfil previo, y rechaza ciclos dañados", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const target = state.countries.find((country) => country.name === "Colombia");
+  target.ai = "diplomático";
+  target.relations.Ecuador = 20;
+  game.elements.get("dipTarget").value = "Colombia";
+  game.elements.get("subjectType").value = "vassal";
+  game.elements.get("subjectAction").onclick();
+
+  assert.equal(game.api.restoreSavedState(JSON.stringify(game.api.getState())), true);
+  const restored = game.api.getState();
+  const restoredTarget = restored.countries.find((country) => country.name === "Colombia");
+  assert.equal(restoredTarget.overlord, "Ecuador");
+  assert.equal(restoredTarget.previousAi, "diplomático");
+
+  const cyclicSave = {
+    ...restored,
+    countries: restored.countries.map((country) => ({
+      ...country,
+      overlord: country.name === "Ecuador" ? "Colombia" : country.name === "Colombia" ? "Ecuador" : null,
+      subjectType: "vassal"
+    }))
+  };
+  assert.equal(game.api.restoreSavedState(JSON.stringify(cyclicSave)), true);
+  const safeCountries = game.api.getState().countries;
+  for (const country of safeCountries) {
+    if (country.overlord) {
+      const overlord = safeCountries.find((candidate) => candidate.name === country.overlord);
+      assert.notEqual(overlord.overlord, country.name);
+    }
+  }
+
+  const previousState = game.api.getState();
+  assert.equal(game.api.restoreSavedState("{invalid"), false);
+  assert.equal(game.api.getState(), previousState);
+});
+
+test("el mapa no rompe la interfaz al pulsar un país aún no simulado", () => {
+  const game = createGame();
+  const map = game.elements.get("worldmap");
+  const click = map.listeners.get("click")[0];
+
+  click({ target: { closest: () => ({ dataset: { country: "México" } }) } });
+  assert.equal(game.api.getState().selected, "México");
+
+  click({ target: { closest: () => ({ dataset: { country: "Argentina" } }) } });
+  assert.equal(game.api.getState().selected, "México");
+  assert.match(game.elements.get("orderResult").textContent, /aún no está incluido/);
+});
+
+test("los guardados rápidos se pueden cargar y el HTML de guardados escapa contenido externo", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const player = state.countries.find((country) => country.name === "Ecuador");
+
+  game.elements.get("save").onclick();
+  assert.ok(game.localStorage.getItem("historia-estrategica-slot-guardado-rapido"));
+  player.treasury = 1;
+  game.elements.get("load").onclick();
+  assert.equal(game.api.getState().countries.find((country) => country.name === "Ecuador").treasury, 80);
+
+  const hostile = '<img src=x onerror=alert(1)>';
+  game.localStorage.setItem("historia-estrategica-slot-hostile", JSON.stringify({
+    saveName: hostile,
+    scenario: hostile,
+    player: hostile,
+    year: hostile,
+    turn: hostile,
+    savedAt: 0
+  }));
+  game.document.dispatchEvent(new Event("historia-saves-updated"));
+  const cards = game.elements.get("menuSaves").innerHTML;
+  assert.ok(cards.includes("&lt;img"));
+  assert.ok(!cards.includes("<img"));
+});
+
+test("la configuración de campaña inicia el país, año y reglas elegidos", () => {
+  const game = createGame();
+  game.elements.get("setupDate").value = "1914";
+  game.elements.get("setupCountry").value = "México";
+  game.elements.get("setupDifficulty").value = "hard";
+  game.elements.get("setupTurn").value = "quarter";
+  game.elements.get("setupCampaignLength").value = "long";
+  game.elements.get("setupRules").value = "historical";
+  game.elements.get("setupStart").onclick();
+
+  const state = game.api.getState();
+  assert.equal(state.year, 1914);
+  assert.equal(state.player, "México");
+  assert.equal(state.difficulty, "hard");
+  assert.equal(state.turnLength, "quarter");
+  assert.equal(state.campaignLength, "long");
+  assert.equal(state.countries.filter((country) => country.overlord).length, 0);
+});
