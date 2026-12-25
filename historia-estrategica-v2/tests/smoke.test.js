@@ -78,6 +78,24 @@ function createGame() {
     prompt: () => "Partida de prueba",
     structuredClone,
     HistoryEconomyAdapter: {
+      calculateCampaignFood(player, months, foodUseFactor) {
+        const foodNeed = Math.max(1, Math.round(player.population * months / 45 * foodUseFactor));
+        const productionBonus = player.industry >= 35 ? 2 : 0;
+        const food = Math.max(0, Math.min(100, player.food + productionBonus - foodNeed + 2));
+        return { country: { ...player, food }, report: { foodNeed, productionBonus, change: food - player.food, shortage: food < 18 } };
+      },
+      calculateCampaignPopulation(player, months, growthFactor) {
+        const foodFactor = player.food >= 25 ? 1 : 0.35;
+        const growth = player.population * (months / 1200) * foodFactor * growthFactor;
+        return { country: { ...player, population: +(player.population + growth).toFixed(6) }, report: { growth, foodFactor, growthFactor } };
+      },
+      calculateCampaignStability(player, { months, stabilityPenaltyFactor, treasuryNegative }) {
+        let stability = player.stability;
+        if (player.food < 18) stability = Math.max(0, stability - Math.ceil(Math.max(1, Math.ceil(months / 3)) * stabilityPenaltyFactor));
+        else if (player.food > 45 && stability < 95) stability = Math.min(100, stability + Math.floor(months / 6));
+        if (treasuryNegative) stability = Math.max(0, stability - 1);
+        return { country: { ...player, stability }, report: { change: stability - player.stability } };
+      },
       calculateCampaignPeriod(player, months, incomeFactor) {
         const income = Math.max(0, Number((player.industry * (months / 18) * incomeFactor).toFixed(2)));
         return { country: { ...player, treasury: Number((player.treasury + income).toFixed(2)) }, report: { income, months, incomeFactor } };
