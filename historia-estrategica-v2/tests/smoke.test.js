@@ -97,13 +97,15 @@ function createGame() {
   };
 }
 
-test("inicia con nueve países jugables y todos aparecen en el mapa", () => {
+test("inicia con nueve países jugables y una capa cartográfica dinámica", () => {
   const game = createGame();
   const countries = game.api.getState().countries.map((country) => country.name);
-  const mapCountries = [...html.matchAll(/data-country="([^"]+)"/g)].map((match) => match[1]);
 
   assert.equal(countries.length, 9);
-  for (const country of countries) assert.ok(mapCountries.includes(country), country + " no aparece en el mapa");
+  assert.match(html, /id="maplibreMap"/);
+  assert.match(html, /addSource\("strategic-countries"/);
+  assert.match(html, /strategicName:/);
+  assert.match(html, /loadRealWorldMap\(\)/);
   assert.equal(game.api.getState().turnLength, "month");
 });
 
