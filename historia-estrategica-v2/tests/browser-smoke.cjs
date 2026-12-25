@@ -225,8 +225,9 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
     await page.locator('#nav button[data-tab="diplomacy"]').click();
     const npcDiplomacy = await page.locator("#relations").innerText();
-    assert.match(npcDiplomacy, /Francia/);
-    assert.match(npcDiplomacy, /Acuerdo de cooperación económica aceptado/);
+    assert.doesNotMatch(npcDiplomacy, /Francia/, "la IA no debe negociar automáticamente usando el país del jugador");
+    assert.doesNotMatch(npcDiplomacy, /Acuerdo de cooperación económica aceptado/, "los pactos automáticos deben ocurrir entre países no controlados por el jugador");
+    assert.match(npcDiplomacy, /Relaciones bilaterales/);
 
     await page.locator("#save").click();
     const saved = await page.evaluate(() => Boolean(localStorage.getItem("historia-estrategica-slot-guardado-rapido")));
