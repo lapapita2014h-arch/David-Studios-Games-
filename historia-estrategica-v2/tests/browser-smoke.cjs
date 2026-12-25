@@ -158,6 +158,16 @@ const { chromium } = require("playwright");
     await page.locator("#advisorClose").click();
 
     await page.locator('#nav button[data-tab="world"]').click();
+    await page.locator("#order").fill("No invertir en infraestructura");
+    const statsBeforeRejectedOrder = await page.locator("#stats").innerText();
+    await page.locator("#issue").click();
+    assert.match(await page.locator("#orderResult").innerText(), /Orden no ejecutada/);
+    assert.equal(await page.locator("#stats").innerText(), statsBeforeRejectedOrder, "una orden negada no debe alterar el estado");
+    await page.locator("#order").fill("invertir en infraestructura y mejorar relaciones con Colombia");
+    await page.locator("#issue").click();
+    assert.match(await page.locator("#orderResult").innerText(), /Orden ambigua/);
+
+    await page.locator('#nav button[data-tab="world"]').click();
     await page.locator("#mapNote").getByText(/MapLibre activo/).waitFor();
     await page.locator("#mapNote").getByText(/PixiJS activa/).waitFor();
     await page.evaluate(() => window.__testMap.emitLayerClick({strategicName:"Ecuador",strategicISO:"ECU"}));
