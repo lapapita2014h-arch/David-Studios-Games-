@@ -109,7 +109,7 @@ test("inicia con 56 países jugables y catálogos administrativos sin duplicados
   assert.equal(divisions.length, 1750);
   assert.ok(admin.catalog.Kenia.length >= 47);
   assert.ok(admin.catalog.Ecuador.some((unit) => unit.name === "Azuay"));
-  assert.deepEqual(admin.catalog["Reino Unido"].map(unit => unit.name), ["Inglaterra","Escocia","Gales","Irlanda del Norte"]);
+  assert.equal(admin.catalog["Reino Unido"].map(unit => unit.name).join("|"), "Inglaterra|Escocia|Gales|Irlanda del Norte");
   assert.match(html, /id="maplibreMap"/);
   assert.match(html, /addSource\("strategic-countries"/);
   assert.match(html, /strategicName:/);
