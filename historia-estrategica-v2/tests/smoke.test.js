@@ -461,3 +461,18 @@ test("las órdenes escritas ejecutan las tres acciones compatibles y respetan fo
   assert.equal(player.treasury, 4);
   assert.match(game.document.getElementById("orderResult").textContent, /necesitas 15/);
 });
+
+
+test("las campañas largas aparecen en su sección de partidas", () => {
+  const game = createGame();
+  const saved = JSON.parse(JSON.stringify(game.api.getState()));
+  saved.saveName = "Campaña extensa";
+  saved.campaignLength = "long";
+  saved.turn = 24;
+  saved.savedAt = 1000;
+  game.localStorage.setItem("historia-estrategica-slot-campana-extensa", JSON.stringify(saved));
+  game.document.dispatchEvent(new Event("historia-saves-updated"));
+
+  assert.match(game.document.getElementById("longSaves").innerHTML, /Campaña extensa/);
+  assert.match(game.document.getElementById("continueSaves").innerHTML, /Campaña extensa/);
+});
