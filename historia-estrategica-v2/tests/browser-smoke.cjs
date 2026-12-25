@@ -31,6 +31,7 @@ const { chromium } = require("playwright");
     route.fulfill({
       status: 200,
       contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
       body: JSON.stringify([
         {
           boundaryName: "Ecuador",
@@ -53,6 +54,7 @@ const { chromium } = require("playwright");
     route.fulfill({
       status: 200,
       contentType: "application/geo+json",
+      headers: { "access-control-allow-origin": "*" },
       body: JSON.stringify({
         type: "FeatureCollection",
         features: [
