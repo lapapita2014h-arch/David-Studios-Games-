@@ -2,8 +2,12 @@
  * Adaptador entre el motor modular y la estructura de la campaña v2.
  * Cada operación devuelve copias para evitar mutaciones parciales.
  */
-import { investInfrastructure } from "../src/economy.js";
+import { investInfrastructure, calculateCampaignPeriodBalance } from "../src/economy.js";
 import { createDiplomaticProposal } from "../src/diplomacy.js";
+
+export function calculateCampaignPeriod(player, months, incomeFactor) {
+  return calculateCampaignPeriodBalance(player, months, incomeFactor);
+}
 
 export function investCampaignInfrastructure(player) {
   const updated = investInfrastructure(player, 15, 4, 100);
@@ -55,6 +59,7 @@ export function proposeCampaignDiplomacy(player, target, proposal = "friendship"
 if (typeof window !== "undefined") {
   window.HistoryEconomyAdapter = Object.freeze({
     investCampaignInfrastructure,
+    calculateCampaignPeriod,
     proposeCampaignDiplomacy
   });
 }
