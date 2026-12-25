@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historia Estratégica · Laboratorio gráfico</title>
+<link href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101b24;color:#e8edf0}
+*{box-sizing:border-box}body{margin:0;background:#101b24}
+header{padding:12px 16px;background:#172833;border-bottom:1px solid #425661;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:17px;margin:0;color:#e3c98d}.sub{font-size:12px;color:#aebdc3}
+main{padding:12px;max-width:1400px;margin:auto}
+#stage{height:min(72vh,720px);min-height:380px;position:relative;border:1px solid #526b76;border-radius:9px;overflow:hidden;background:#142b38}
+#map{position:absolute;inset:0}#pixi-layer{position:absolute;inset:0;pointer-events:none}
+#pixi-layer canvas{display:block;width:100%;height:100%}
+#status{margin-top:10px;padding:10px;background:#1b303b;border-left:3px solid #c5a66b;border-radius:4px;font-size:13px;white-space:pre-wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#c0cdd1;margin-top:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#e2bd6d}
+a{color:#a9d4ec}
+</style>
+</head>
+<body>
+<header><div><h1>Historia Estratégica · Laboratorio de motores</h1><div class="sub">Prueba aislada: MapLibre GL JS + PixiJS · no modifica la campaña principal</div></div><div class="sub">Cartografía de demostración · Ecuador</div></header>
+<main>
+<div id="stage"><div id="map"></div><div id="pixi-layer"></div></div>
+<div class="legend"><span><i class="dot"></i>Capitales de referencia dibujadas por PixiJS</span><span>Mapa y navegación gestionados por MapLibre</span></div>
+<div id="status" role="status">Iniciando motores gráficos…</div>
+<p class="sub">Esta prueba usa el estilo público de demostración de MapLibre. No representa todavía fronteras históricas, provincias, control territorial ni datos de campaña.</p>
+</main>
+<script type="module">
+const status=document.querySelector("#status");
+const report=(msg)=>{status.textContent=msg};
+try{
+ const maplibre=await import("https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs");
+ const PIXI=await import("https://unpkg.com/pixi.js@8.24.0/dist/pixi.mjs");
+ const map=new maplibre.Map({
+  container:"map",
+  style:"https://demotiles.maplibre.org/style.json",
+  center:[-78.5,-1.5],
+  zoom:4.4,
+  minZoom:2,
+  maxZoom:12,
+  attributionControl:true
+ });
+ map.addControl(new maplibre.NavigationControl({visualizePitch:true}),"top-right");
+ const pixiApp=new PIXI.Application();
+ await pixiApp.init({backgroundAlpha:0,antialias:true,resizeTo:document.querySelector("#stage"),autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2)});
+ document.querySelector("#pixi-layer").appendChild(pixiApp.canvas);
+ const points=[
+  {name:"Quito",coord:[-78.4678,-0.1807]},
+  {name:"Guayaquil",coord:[-79.8891,-2.170998]},
+  {name:"Cuenca",coord:[-79.0059,-2.9001]}
+ ];
+ const graphics=new PIXI.Graphics();
+ pixiApp.stage.addChild(graphics);
+ const redraw=()=>{
+  graphics.clear();
+  for(const p of points){
+   const xy=map.project(p.coord);
+   graphics.circle(xy.x,xy.y,6).fill({color:0xe2bd6d,alpha:.95});
+   graphics.circle(xy.x,xy.y,10).stroke({color:0x182832,alpha:.95,width:2});
+  }
+ };
+ map.on("load",()=>{redraw();report("Correcto: MapLibre está mostrando el mapa y PixiJS dibuja marcadores sincronizados con el movimiento y el zoom.\nSiguiente fase: conectar fronteras GeoJSON verificadas y provincias ADM1.")});
+ map.on("move",redraw);
+ map.on("resize",redraw);
+ map.on("error",e=>report("MapLibre informó un problema de carga: "+(e.error?.message||"error de teselas")+". Comprueba la conexión."));
+ window.addEventListener("resize",redraw);
+}catch(error){
+ report("No se pudieron iniciar los motores: "+(error?.stack||error));
+}
+</script>
+</body>
+</html>
