@@ -389,6 +389,7 @@ async function loadRealWorldMap(){
 $("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};$("zoomOut").onclick=()=>{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};
 $("layer").onchange=e=>{document.querySelectorAll(".land").forEach(el=>{el.style.fill=e.target.value==="terrain"?"#6d7761":e.target.value==="resources"?"#82734e":""});$("ecuadorAmazonOverlay").style.display=e.target.value==="ecuador-claim"?"":"none";$("mapNote").textContent=e.target.value==="ecuador-claim"?"Capa alternativa de campaña: Ecuador aparece extendido hacia sectores del Alto Solimões y Mapari. El sombreado es esquemático, no una frontera internacional histórica verificada ni prueba de control efectivo.":"Selecciona una región o país para consultar su situación. El mapa base sigue siendo esquemático y no sustituye cartografía histórica detallada."};
 render();
+loadRealWorldMap();
 
 (()=>{
 const panel=$("advisorPanel"),messages=$("advisorMessages"),input=$("advisorInput");
