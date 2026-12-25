@@ -197,9 +197,6 @@ const { chromium } = require("playwright");
 
     await page.locator('#nav button[data-tab="diplomacy"]').click();
     await page.locator("#dipTarget").selectOption("Colombia");
-    const relationsBefore = await page.evaluate(() => ({
-      player: window.__gameState?.countries?.find(c => c.name === "Ecuador")?.relations?.Colombia
-    }));
     for (let attempt = 0; attempt < 5; attempt++) await page.locator("#diplomacyAction").click();
     const diplomacyResult = await page.locator("#chronicle").innerText();
     assert.match(diplomacyResult, /propuesta de amistad/);
