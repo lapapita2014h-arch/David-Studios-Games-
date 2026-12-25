@@ -45,14 +45,20 @@ const { chromium } = require("playwright");
       assert.equal(await page.locator("#tab-" + tab).isVisible(), true, "pestaña no visible: " + tab);
     }
 
+    await page.locator('#nav button[data-tab="economy"]').click();
+    const industryBeforeAdvisor = await page.locator("#economyInfo .tile:nth-child(2) h2").innerText();
     await page.locator("#advisorOpen").click();
     assert.equal(await page.locator("#advisorPanel").isVisible(), true);
     assert.match(await page.locator("#advisorStatus").innerText(), /modelo externo no conectado/);
+    await page.locator("#advisorInput").fill("invertir en infraestructura");
+    await page.locator("#advisorForm button[type=submit]").click();
+    assert.equal(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText(), industryBeforeAdvisor);
     await page.locator("#advisorInput").fill("analiza la situación de mi país");
     await page.locator("#advisorForm button[type=submit]").click();
     assert.match(await page.locator("#advisorMessages").innerText(), /Diagnóstico de Ecuador/);
     await page.locator("#advisorClose").click();
 
+    await page.locator('#nav button[data-tab="world"]').click();
     await page.locator('#worldmap [data-country="Ecuador"]').click();
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
 
