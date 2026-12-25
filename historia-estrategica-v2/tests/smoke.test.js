@@ -77,6 +77,26 @@ function createGame() {
     confirm: () => true,
     prompt: () => "Partida de prueba",
     structuredClone,
+    HistoryEconomyAdapter: {
+      investCampaignInfrastructure(player) {
+        if (player.industry >= 100) throw new Error("La industria ya alcanzó el límite.");
+        if (player.treasury < 15) throw new Error("Fondos insuficientes.");
+        const industry = Math.min(4, 100 - player.industry);
+        return { player: { ...player, treasury: player.treasury - 15, industry: player.industry + industry },
+          message: "Inversión ejecutada: industria +" + industry + "; tesoro −15." };
+      },
+      proposeCampaignDiplomacy(player, target) {
+        const playerOpinion = player.relations[target.name] || 0;
+        if (playerOpinion >= 100 && (target.relations[player.name] || 0) >= 100) {
+          throw new Error("La relación bilateral ya alcanzó el máximo.");
+        }
+        return {
+          player: { ...player, relations: { ...player.relations, [target.name]: Math.min(100, playerOpinion + 8) } },
+          target: { ...target, relations: { ...target.relations, [player.name]: Math.min(100, (target.relations[player.name] || 0) + 3) } },
+          message: "se envió una propuesta de amistad a " + target.name + "; queda pendiente de respuesta."
+        };
+      }
+    },
     Event: class Event {
       constructor(type) { this.type = type; }
     }

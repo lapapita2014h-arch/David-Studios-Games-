@@ -4,6 +4,9 @@
 Juego de estrategia por turnos centrado en decisiones nacionales, economía, diplomacia, investigación y evolución territorial.
 
 ## Módulos
+- Coordinador de campaña: `src/engine.js`, crea y transforma el estado sin concentrar reglas de dominio.
+- Economía: `src/economy.js`, valida construcciones y calcula el balance anual, ingresos y crecimiento.
+- Diplomacia: `src/diplomacy.js`, valida propuestas y mantiene explícito que una propuesta está pendiente de respuesta.
 - Estado: tesoro, población, estabilidad, legitimidad e infraestructura.
 - Economía: producción, recursos, consumo, comercio, impuestos, deuda y presupuesto.
 - Diplomacia: relaciones bilaterales, tratados, acuerdos comerciales, alianzas y tensiones.
@@ -19,5 +22,10 @@ Juego de estrategia por turnos centrado en decisiones nacionales, economía, dip
 4. Diseñar primero para móvil y adaptar a escritorio.
 5. Los agentes de IA podrán investigar, proponer y probar; no podrán borrar, publicar ni gastar recursos sin aprobación humana.
 
+## Estado de modularización
+La primera separación del motor está implementada en `historia-estrategica/src/`: el coordinador delega las reglas económicas y diplomáticas en módulos puros e independientes. Las pruebas cubren fondos, construcción, ingresos anuales, bonificación comercial, límites de opinión y ausencia de mutaciones del estado original.
+
+El adaptador `historia-estrategica-v2/modules/campaign-adapter.js` conecta reglas de inversión y propuestas diplomáticas con la campaña v2. La interfaz mantiene su formato de guardado y sus indicadores actuales; las operaciones del adaptador devuelven copias para evitar mutaciones parciales. La economía anual completa de v2 sigue usando su balance anterior hasta una migración específica y probada.
+
 ## Siguiente hito técnico
-Extraer las reglas de simulación del HTML a módulos JavaScript y crear pruebas unitarias para el cambio de año, ingresos y acciones de desarrollo.
+Migrar el balance económico de los turnos con una conversión explícita de escalas, después de validar la integración actual en navegador. Mantener los guardados antiguos compatibles y comparar resultados de campaña antes/después.

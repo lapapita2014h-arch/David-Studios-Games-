@@ -1,7 +1,10 @@
 /**
- * Motor de simulación de Historia Estratégica.
+ * Coordinador del estado de campaña.
+ * Las reglas de economía y diplomacia viven en módulos independientes.
  * Los valores iniciales son parámetros de juego ilustrativos, no datos históricos.
  */
+import { BUILDINGS, constructProject, calculateAnnualBalance } from "./economy.js";
+import { createDiplomaticProposal } from "./diplomacy.js";
 
 export const COUNTRIES = {
   ECU: { name: "Ecuador", treasury: 1200, population: 700, stability: 68, industry: 12 },
@@ -13,12 +16,6 @@ export const COUNTRIES = {
   BRA: { name: "Brasil", treasury: 2400, population: 5000, stability: 65, industry: 25 },
   FRA: { name: "Francia", treasury: 5000, population: 34000, stability: 72, industry: 70 },
   GBR: { name: "Reino Unido", treasury: 6000, population: 27000, stability: 75, industry: 85 }
-};
-
-export const BUILDINGS = {
-  roads: { name: "Red de caminos", cost: 120, industry: 2 },
-  port: { name: "Ampliación portuaria", cost: 180, industry: 1 },
-  agriculture: { name: "Modernización agrícola", cost: 140, industry: 3 }
 };
 
 export const RESEARCH = {
@@ -49,25 +46,17 @@ export function createGame(countryId = "ECU", startYear = 1836) {
   };
 }
 
-function requireFunds(state, cost) {
-  if (state.countries[state.playerCountry].treasury < cost) {
-    throw new Error("Fondos insuficientes.");
-  }
-}
-
 function record(state, message) {
   state.log.unshift(`${state.year}: ${message}`);
   state.log = state.log.slice(0, 50);
 }
 
 export function build(state, projectId) {
-  const project = BUILDINGS[projectId];
-  if (!project) throw new Error("Proyecto de construcción desconocido.");
   const next = copy(state);
-  requireFunds(next, project.cost);
   const country = next.countries[next.playerCountry];
-  country.treasury -= project.cost;
-  country.industry += project.industry;
+  const project = BUILDINGS[projectId];
+  const updatedCountry = constructProject(country, projectId);
+  next.countries[next.playerCountry] = updatedCountry;
   record(next, `se completó ${project.name}.`);
   return next;
 }
@@ -76,7 +65,7 @@ export function reformEducation(state) {
   const next = copy(state);
   const country = next.countries[next.playerCountry];
   const cost = 100;
-  requireFunds(next, cost);
+  if (country.treasury < cost) throw new Error("Fondos insuficientes.");
   country.treasury -= cost;
   country.stability = Math.min(100, country.stability + 4);
   record(next, "se aprobó una reforma educativa.");
@@ -90,7 +79,7 @@ export function startResearch(state, researchId) {
     throw new Error("Esta investigación ya fue iniciada o completada.");
   }
   const next = copy(state);
-  requireFunds(next, item.cost);
+  if (next.countries[next.playerCountry].treasury < item.cost) throw new Error("Fondos insuficientes.");
   next.countries[next.playerCountry].treasury -= item.cost;
   next.research.progress.push(researchId);
   record(next, `comenzó la investigación: ${item.name}.`);
@@ -111,24 +100,27 @@ export function completeResearch(state, researchId) {
 }
 
 export function proposeDiplomacy(state, targetId, proposal = "friendship") {
-  if (!COUNTRIES[targetId] || targetId === state.playerCountry) throw new Error("País destinatario inválido.");
-  if (!["friendship", "trade"].includes(proposal)) throw new Error("Propuesta diplomática inválida.");
   const next = copy(state);
-  if (!next.relations[targetId]) next.relations[targetId] = { opinion: 0, status: "neutral" };
-  next.relations[targetId].opinion = Math.min(100, next.relations[targetId].opinion + (proposal === "friendship" ? 10 : 5));
-  next.relations[targetId].status = proposal === "friendship" ? "propuesta de amistad" : "propuesta comercial";
-  record(next, `se envió una propuesta de ${proposal === "friendship" ? "amistad" : "comercio"} a ${COUNTRIES[targetId].name}; queda pendiente de respuesta.`);
+  const result = createDiplomaticProposal(
+    next.relations,
+    next.playerCountry,
+    targetId,
+    proposal,
+    COUNTRIES
+  );
+  next.relations = result.relations;
+  record(next, result.message);
   return next;
 }
 
 export function advanceYear(state) {
   const next = copy(state);
-  const country = next.countries[next.playerCountry];
   next.year += 1;
-  const tradeBonus = next.research.completed.includes("trade") ? 40 : 0;
-  country.treasury += 90 + country.industry * 4 + tradeBonus;
-  country.population += Math.max(1, Math.round(country.population * 0.01));
-  country.stability = Math.max(0, country.stability - 1);
+  const balance = calculateAnnualBalance(
+    next.countries[next.playerCountry],
+    next.research.completed
+  );
+  next.countries[next.playerCountry] = balance.country;
   record(next, "se aplicó el balance anual.");
   return next;
 }

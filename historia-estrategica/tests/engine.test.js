@@ -4,6 +4,8 @@ import {
   createGame, build, reformEducation, startResearch, completeResearch,
   proposeDiplomacy, advanceYear, getPowerScore
 } from "../src/engine.js";
+import { calculateAnnualBalance, constructProject, investInfrastructure } from "../src/economy.js";
+import { createDiplomaticProposal } from "../src/diplomacy.js";
 
 test("crea una campaña con país y año válidos", () => {
   const state = createGame("ECU", 1836);
@@ -66,4 +68,58 @@ test("el cambio de año actualiza economía, población y estabilidad", () => {
 
 test("la puntuación de poder devuelve un número", () => {
   assert.equal(typeof getPowerScore(createGame().countries.ECU), "number");
+});
+
+
+test("el módulo económico calcula ingresos y bonificación comercial sin mutar el país", () => {
+  const country = { treasury: 100, industry: 10, population: 1000, stability: 50 };
+  const normal = calculateAnnualBalance(country);
+  const trade = calculateAnnualBalance(country, ["trade"]);
+  assert.equal(normal.report.income, 130);
+  assert.equal(trade.report.income, 170);
+  assert.equal(trade.report.tradeBonus, 40);
+  assert.equal(trade.country.population, 1010);
+  assert.equal(trade.country.stability, 49);
+  assert.equal(country.treasury, 100);
+});
+
+test("la construcción es una regla económica independiente y valida fondos", () => {
+  const country = { treasury: 200, industry: 10 };
+  const built = constructProject(country, "port");
+  assert.equal(built.treasury, 20);
+  assert.equal(built.industry, 11);
+  assert.equal(country.treasury, 200);
+  assert.throws(() => constructProject({ treasury: 20, industry: 1 }, "port"), /Fondos insuficientes/);
+  assert.throws(() => constructProject(country, "unknown"), /desconocido/);
+});
+
+test("el módulo diplomático limita opinión y conserva la propuesta como pendiente", () => {
+  const countries = { ECU: { name: "Ecuador" }, PER: { name: "Perú" } };
+  const initial = { PER: { opinion: 96, status: "neutral" } };
+  const result = createDiplomaticProposal(initial, "ECU", "PER", "friendship", countries);
+  assert.equal(result.relations.PER.opinion, 100);
+  assert.equal(result.relations.PER.status, "propuesta de amistad");
+  assert.match(result.message, /pendiente de respuesta/);
+  assert.equal(initial.PER.opinion, 96);
+  assert.throws(() => createDiplomaticProposal(initial, "ECU", "ECU", "friendship", countries), /inválido/);
+  assert.throws(() => createDiplomaticProposal(initial, "ECU", "PER", "alliance", countries), /inválida/);
+});
+
+test("el motor aplica el balance económico modular al completar investigación comercial", () => {
+  let state = startResearch(createGame(), "trade");
+  state = completeResearch(state, "trade");
+  const before = state.countries.ECU.treasury;
+  const next = advanceYear(state);
+  assert.equal(next.countries.ECU.treasury - before, 90 + 12 * 4 + 40);
+});
+
+
+test("la inversión modular conserva límites y valida tesoro", () => {
+  const country = { treasury: 20, industry: 98 };
+  const updated = investInfrastructure(country);
+  assert.equal(updated.treasury, 5);
+  assert.equal(updated.industry, 100);
+  assert.equal(country.treasury, 20);
+  assert.throws(() => investInfrastructure({ treasury: 14, industry: 20 }), /Fondos insuficientes/);
+  assert.throws(() => investInfrastructure({ treasury: 100, industry: 100 }), /límite/);
 });

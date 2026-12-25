@@ -6,9 +6,22 @@ const { chromium } = require("playwright");
 
 (async () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const webRoot = path.join(__dirname, "..");
   const server = http.createServer((request, response) => {
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(html);
+    const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+    const filePath = path.resolve(webRoot, relative);
+    if (!filePath.startsWith(webRoot + path.sep) && filePath !== path.join(webRoot, "index.html")) {
+      response.writeHead(403); response.end("Forbidden"); return;
+    }
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      response.writeHead(404); response.end("Not found"); return;
+    }
+    const extension = path.extname(filePath);
+    const contentType = extension === ".js" ? "application/javascript; charset=utf-8" :
+      extension === ".css" ? "text/css; charset=utf-8" : "text/html; charset=utf-8";
+    response.writeHead(200, { "content-type": contentType });
+    response.end(fs.readFileSync(filePath));
   });
 
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -131,6 +144,9 @@ const { chromium } = require("playwright");
     await page.goto("http://127.0.0.1:" + address.port + "/", { waitUntil: "domcontentloaded" });
     await page.locator("#date").waitFor();
     assert.match(await page.locator("#date").innerText(), /1836/);
+    await page.waitForFunction(() => Boolean(window.HistoryEconomyAdapter));
+    assert.equal(typeof window.HistoryEconomyAdapter.investCampaignInfrastructure, "function");
+    assert.equal(typeof window.HistoryEconomyAdapter.proposeCampaignDiplomacy, "function");
 
     await page.locator("#menuOpen").click();
     const drawerText = await page.locator("#mainDrawer").innerText();
@@ -172,13 +188,18 @@ const { chromium } = require("playwright");
 
     await page.locator('#nav button[data-tab="economy"]').click();
     const industryBefore = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
+    const treasuryBefore = Number(await page.locator("#economyInfo .tile:nth-child(1) h2").innerText());
     await page.locator("#invest").click();
     const industryAfter = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
+    const treasuryAfter = Number(await page.locator("#economyInfo .tile:nth-child(1) h2").innerText());
     assert.equal(industryAfter, industryBefore + 4);
+    assert.equal(treasuryAfter, treasuryBefore - 15);
 
     await page.locator('#nav button[data-tab="diplomacy"]').click();
     await page.locator("#dipTarget").selectOption("Colombia");
     for (let attempt = 0; attempt < 5; attempt++) await page.locator("#diplomacyAction").click();
+    const diplomacyResult = await page.locator("#chronicle").innerText();
+    assert.match(diplomacyResult, /propuesta de amistad/);
     await page.locator("#subjectType").selectOption("vassal");
     await page.locator("#subjectAction").click();
     assert.match(await page.locator("#subjectInfo").innerText(), /tributo 2\/turno/);
