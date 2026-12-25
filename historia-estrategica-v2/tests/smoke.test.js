@@ -78,6 +78,10 @@ function createGame() {
     prompt: () => "Partida de prueba",
     structuredClone,
     HistoryEconomyAdapter: {
+      calculateCampaignPeriod(player, months, incomeFactor) {
+        const income = Math.max(0, Number((player.industry * (months / 18) * incomeFactor).toFixed(2)));
+        return { country: { ...player, treasury: Number((player.treasury + income).toFixed(2)) }, report: { income, months, incomeFactor } };
+      },
       investCampaignInfrastructure(player) {
         if (player.industry >= 100) throw new Error("La industria ya alcanzó el límite.");
         if (player.treasury < 15) throw new Error("Fondos insuficientes.");
