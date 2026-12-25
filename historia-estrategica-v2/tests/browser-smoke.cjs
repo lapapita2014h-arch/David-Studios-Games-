@@ -36,11 +36,13 @@ const { chromium } = require("playwright");
     await page.locator('#worldmap [data-country="Ecuador"]').click();
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
 
+    await page.locator('#nav button[data-tab="economy"]').click();
     const industryBefore = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
     await page.locator("#invest").click();
     const industryAfter = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
     assert.equal(industryAfter, industryBefore + 4);
 
+    await page.locator('#nav button[data-tab="diplomacy"]').click();
     await page.locator("#dipTarget").selectOption("Colombia");
     for (let attempt = 0; attempt < 5; attempt++) await page.locator("#diplomacyAction").click();
     await page.locator("#subjectType").selectOption("vassal");
@@ -57,6 +59,7 @@ const { chromium } = require("playwright");
 
     await page.reload();
     await page.locator("#load").click();
+    await page.locator('#nav button[data-tab="diplomacy"]').click();
     assert.match(await page.locator("#subjectInfo").innerText(), /Colombia/);
 
     const horizontalOverflow = await page.evaluate(
