@@ -436,7 +436,7 @@ let pendingScenario={name:"1836 · América y el mundo",year:1836};
 function openCampaignSetup(name,year){pendingScenario={name,year};$("setupTitle").textContent=name;$("setupDate").value=year;$("setupDescription").textContent="Elige tu país y las reglas de esta campaña.";$("setupCountry").innerHTML=state.countries.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join("");$("setupCountry").value=state.player;$("mapCoverageNotice").textContent=year>=1886&&year<=2017?"Cobertura cartográfica histórica disponible para investigación en parte de este periodo; falta integrar y verificar los polígonos y territorios de esta campaña.":"Esta fecha necesita una fuente cartográfica histórica específica; no se sustituirá por fronteras actuales.";$("setupShade").classList.add("open")}
 document.addEventListener("click",e=>{let s=e.target.closest("[data-scenario]");if(s){const data=[["1836 · América y el mundo",1836],["1914 · Un mundo en tensión",1914],["1936 · Crisis internacional",1936],["1945 · Reconstrucción",1945],["1991 · Nuevo orden mundial",1991],["2026 · Mundo contemporáneo",2026]][+s.dataset.scenario];openCampaignSetup(data[0],data[1])}});
 $("setupCancel").onclick=()=>$("setupShade").classList.remove("open");$("setupShade").addEventListener("click",e=>{if(e.target===$("setupShade"))$("setupShade").classList.remove("open")});
-$("setupStart").onclick=()=>{const y=Number($("setupDate").value);if(!Number.isInteger(y)||y<1800||y>2026){alert("Introduce un año entre 1800 y 2026.");return}const chosen=$("setupCountry").value;const amazonScenario=y===1836&&chosen==="Ecuador";$("layer").value=amazonScenario?"ecuador-claim":"political";if(typeof $("layer").onchange==="function")$("layer").onchange({target:$("layer")});state={year:y,month:1,turn:1,player:chosen,selected:chosen,countries:structuredClone(initialCountries).map(c=>({...c,overlord:null,subjectType:null})),events:[],scenario:pendingScenario.name+" · "+y+(amazonScenario?" · Ecuador amazónico (escenario alternativo)":""),difficulty:$("setupDifficulty").value,turnLength:$("setupTurn").value,campaignLength:$("setupCampaignLength").value,rules:$("setupRules").value};state.events.unshift("Campaña iniciada: "+state.scenario+". Gobierno jugador: "+chosen+". Dificultad: "+state.difficulty+". Los indicadores parten de la base de este prototipo; la cartografía y los datos nacionales históricos aún no están integrados.");$("setupShade").classList.remove("open");render()};
+$("setupStart").onclick=()=>{const y=Number($("setupDate").value);if(!Number.isInteger(y)||y<1800||y>2026){alert("Introduce un año entre 1800 y 2026.");return}const chosen=$("setupCountry").value;const amazonScenario=y===1836&&chosen==="Ecuador";$("layer").value=amazonScenario?"ecuador-claim":"political";if(typeof $("layer").onchange==="function")$("layer").onchange({target:$("layer")});state={year:y,month:1,turn:1,player:chosen,selected:chosen,countries:structuredClone(initialCountries).map(c=>({...c,overlord:null,subjectType:null})),events:[],scenario:pendingScenario.name+" · "+y+(amazonScenario?" · Ecuador amazónico (escenario alternativo)":""),difficulty:$("setupDifficulty").value,turnLength:$("setupTurn").value,campaignLength:$("setupCampaignLength").value,rules:$("setupRules").value};state.events.unshift("Campaña iniciada: "+state.scenario+". Gobierno jugador: "+chosen+". Dificultad: "+state.difficulty+". Los indicadores parten de la base de este prototipo; la cartografía y los datos nacionales históricos aún no están integrados.");$("setupShade").classList.remove("open");render();setHistoricalMapYear(state.year).catch(error=>{$("mapNote").textContent="No se pudo cambiar la cartografía de "+state.year+": "+error.message})};
 
 /* Configuración de campaña desde presets */
 
@@ -506,70 +506,123 @@ function chooseMapCountry(properties){
  if(chosen){state.selected=chosen.name;render();updateSelectedCountryLayer();$("mapNote").textContent="Territorio: "+territory+" · entidad política: "+name+". Geometría base: "+sourceYear+". Fuente: historical-basemaps con correcciones de época. Licencia: "+sourceLicense+"."}
  else {$("orderResult").textContent="El territorio "+territory+" (entidad: "+name+") aún no está incluido como país jugable en esta versión."; $("mapNote").textContent="Territorio: "+territory+" · entidad política: "+name+". Geometría base: "+sourceYear+". Fuente: historical-basemaps con correcciones de época. Licencia: "+sourceLicense+"."}
 }
-const HISTORICAL_MAP_URL="https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1938.geojson";
-const HISTORICAL_MAP_LICENSE="GNU GPL-3.0 · historical-basemaps, André Ourednik y colaboradores";
-const HISTORICAL_1936_OWNER_OVERRIDES={"Ethiopia (Italy)":"Ethiopia","Mesopotamia (GB)":"Iraq"};
-function historicalOwner(feature){
- const p=feature.properties||{},name=p.NAME||"Territorio";
- const raw=HISTORICAL_1936_OWNER_OVERRIDES[name]||p.SUBJECTO||name;
- const aliases={"United Kingdom of Great Britain and Ireland":"United Kingdom","Great Britain":"United Kingdom"};
+const HISTORICAL_DATASETS={
+ 1836:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1815.geojson",sourceYear:1815,label:"Referencia histórica 1815 · aproximación para 1836",note:"La fuente disponible más cercana es 1815; no representa con exactitud las fronteras de 1836."},
+ 1914:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1914.geojson",sourceYear:1914,label:"Mapa histórico 1914",note:"Base histórica de 1914; deben verificarse los límites coloniales y territorios disputados."},
+ 1936:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1938.geojson",sourceYear:1938,label:"Referencia histórica 1938 · aproximación para 1936",note:"Base 1938 con correcciones iniciales para Etiopía, Iraq y Austria; no es una reconstrucción exacta de 1936."},
+ 1945:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1945.geojson",sourceYear:1945,label:"Mapa histórico 1945",note:"Base histórica de 1945; algunos cambios de soberanía y ocupaciones requieren revisión."},
+ 1991:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1994.geojson",sourceYear:1994,label:"Referencia histórica 1994 · aproximación para 1991",note:"La fuente disponible más cercana es 1994; no representa exactamente la disolución soviética y yugoslava de 1991."},
+ 2026:{url:"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson",sourceYear:2026,label:"Mapa contemporáneo de referencia 2026",note:"Fronteras contemporáneas de Natural Earth; los territorios disputados y reconocimientos limitados pueden estar simplificados."}
+};
+const HISTORICAL_MAP_LICENSE="GNU GPL-3.0 · historical-basemaps, André Ourednik y colaboradores; Natural Earth para 2026";
+const HISTORICAL_OWNER_OVERRIDES={1936:{"Ethiopia (Italy)":"Ethiopia","Mesopotamia (GB)":"Iraq"}};
+const HISTORICAL_COLORS=["#b7a36b","#6e8d83","#a57c67","#718ba0","#a08baf","#9b9c69","#b27f88","#668e9c","#b69a70","#7d9870","#a27d9c","#788baf"];
+function historicalColor(owner){
+ let hash=0;for(let i=0;i<String(owner).length;i++)hash=(hash*31+String(owner).charCodeAt(i))>>>0;
+ return HISTORICAL_COLORS[hash%HISTORICAL_COLORS.length];
+}
+function historicalOwner(feature,year){
+ const p=feature.properties||{},name=p.NAME||p.ADMIN||p.SOVEREIGNT||p.name||"Territorio";
+ const overrides=HISTORICAL_OWNER_OVERRIDES[year]||{};
+ const raw=overrides[name]||p.SUBJECTO||p.SOVEREIGNT||p.ADMIN||p.PARTOF||name;
+ const aliases={"United Kingdom of Great Britain and Ireland":"United Kingdom","Great Britain":"United Kingdom","United States of America":"Estados Unidos"};
  return aliases[raw]||raw;
 }
-function historicalColor(owner){
- const palette=["#b7a36b","#6e8d83","#a57c67","#718ba0","#a08baf","#9b9c69","#b27f88","#668e9c","#b69a70","#7d9870","#a27d9c","#788baf"];
- let hash=0;for(let i=0;i<owner.length;i++)hash=(hash*31+owner.charCodeAt(i))>>>0;
- return palette[hash%palette.length];
+function decorateHistoricalFeature(feature,year,sourceYear){
+ const p=feature.properties||{},territory=p.NAME||p.ADMIN||p.name||p.SOVEREIGNT||"Territorio";
+ const owner=historicalOwner(feature,year);
+ return {...feature,properties:{...p,strategicName:owner,territoryName:territory,strategicColor:historicalColor(owner),sourceYear,sourceLicense:year===2026?"Natural Earth · dominio público":HISTORICAL_MAP_LICENSE,sourceName:year===2026?"Natural Earth · ne_10m_admin_0_countries":("historical-basemaps · world_"+sourceYear+".geojson"),isDependent:owner!==territory}};
 }
-function decorateHistoricalFeature(feature){
- const p=feature.properties||{},territory=p.NAME||"Territorio";
- const owner=historicalOwner(feature);
- return {...feature,properties:{...p,strategicName:owner,territoryName:territory,strategicColor:historicalColor(owner),sourceYear:1938,sourceLicense:HISTORICAL_MAP_LICENSE,sourceName:"historical-basemaps · world_1938.geojson",isDependent:owner!==territory}};
-}
-async function loadHistorical1936Features(){
- const response=await fetch(HISTORICAL_MAP_URL);
- if(!response.ok)throw new Error("No se pudo descargar el mapa histórico (HTTP "+response.status+")");
+async function loadHistoricalFeaturesForYear(year){
+ const config=HISTORICAL_DATASETS[year]||HISTORICAL_DATASETS[1936];
+ const response=await fetch(config.url);
+ if(!response.ok)throw new Error("No se pudo descargar el mapa de "+year+" (HTTP "+response.status+")");
  const data=await response.json();
- if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("El archivo histórico no contiene un GeoJSON válido");
- const features=data.features.map(decorateHistoricalFeature);
- // Austria se separa visualmente de Alemania para representar la situación anterior al Anschluss.
- try{
-  const metaResponse=await fetch("https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM0/");
-  if(metaResponse.ok){
-   const meta=await metaResponse.json(),item=Array.isArray(meta)?meta.find(x=>x.boundaryISO==="AUT"&&x.simplifiedGeometryGeoJSON):null;
-   if(item){const geoResponse=await fetch(item.simplifiedGeometryGeoJSON);if(geoResponse.ok){const geo=await geoResponse.json();for(const feature of geo.features||[])features.push({...feature,properties:{...(feature.properties||{}),strategicName:"Austria",territoryName:"Austria",strategicColor:historicalColor("Austria"),sourceYear:1936,sourceLicense:"geoBoundaries gbOpen · geometría contemporánea usada como aproximación",sourceName:"Austria · corrección cartográfica para 1936",isDependent:false}})}}
-  }
- }catch(error){console.warn("No se pudo aplicar la corrección del contorno de Austria:",error)}
+ if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("El archivo de "+year+" no contiene un GeoJSON válido");
+ const features=data.features.filter(f=>f&&f.geometry).map(f=>decorateHistoricalFeature(f,year,config.sourceYear));
+ // En la referencia de 1936 Austria se separa de Alemania con una geometría contemporánea aproximada.
+ if(year===1936){
+  try{
+   const metaResponse=await fetch("https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM0/");
+   if(metaResponse.ok){
+    const meta=await metaResponse.json(),item=Array.isArray(meta)?meta.find(x=>x.boundaryISO==="AUT"&&x.simplifiedGeometryGeoJSON):null;
+    if(item){const geoResponse=await fetch(item.simplifiedGeometryGeoJSON);if(geoResponse.ok){const geo=await geoResponse.json();for(const feature of geo.features||[])features.push({...feature,properties:{...(feature.properties||{}),strategicName:"Austria",territoryName:"Austria",strategicColor:historicalColor("Austria"),sourceYear:1936,sourceLicense:"geoBoundaries gbOpen · geometría contemporánea usada como aproximación",sourceName:"Austria · corrección cartográfica para 1936",isDependent:false}})}}
+   }
+  }catch(error){console.warn("No se pudo aplicar la corrección aproximada de Austria:",error)}
+ }
+ return {features,config};
+}
+async function setHistoricalMapYear(year){
+ const {features,config}=await loadHistoricalFeaturesForYear(Number(year));
+ strategicCountriesGeoJSON={type:"FeatureCollection",features};
+ if(strategicMapReady&&strategicMap&&strategicMap.getSource("strategic-countries"))strategicMap.getSource("strategic-countries").setData(strategicCountriesGeoJSON);
+ if($("maplands")){
+  const paths=[];
+  for(const feature of features){const d=worldGeometryPath(feature.geometry);if(!d)continue;const p=feature.properties||{};paths.push('<path class="land world-country" style="fill:'+esc(p.strategicColor||historicalColor(p.strategicName))+'" data-country="'+esc(p.strategicName)+'" data-iso="'+esc(p.territoryName)+'" d="'+worldGeometryPath(feature.geometry)+'" fill-rule="evenodd"><title>'+esc(p.territoryName)+' · '+esc(p.strategicName)+'</title></path>')}
+  $("maplands").innerHTML=paths.join("");
+  $("maplands").querySelectorAll(".world-country").forEach(el=>el.addEventListener("click",()=>chooseMapCountry({strategicName:el.dataset.country,territoryName:el.dataset.iso,sourceYear:config.sourceYear,sourceLicense:HISTORICAL_MAP_LICENSE})));
+ }
+ $("mapNote").textContent=config.label+": "+features.length+" entidades territoriales. "+config.note+" Fuente: "+(Number(year)===2026?"Natural Earth":"historical-basemaps")+".";
  return features;
+}
+async function loadRealWorldMap(){
+ $("maplands").innerHTML='<text x="450" y="255" text-anchor="middle" fill="#d5e0e5" font-size="18">Cargando mapa histórico…</text>';
+ try{await setHistoricalMapYear(state.year)}
+ catch(error){$("maplands").innerHTML='<text x="450" y="245" text-anchor="middle" fill="#f2d7a0" font-size="17">No se pudo cargar el mapa histórico.</text><text x="450" y="275" text-anchor="middle" fill="#d5e0e5" font-size="12">'+esc(error.message)+'</text>';$("mapNote").textContent="Error al cargar cartografía histórica: "+error.message}
+}
+function updateSelectedCountryLayer(){
+ if(!strategicMapReady||!strategicMap)return;
+ strategicMap.setPaintProperty("country-fill","fill-color",["case",["==",["get","strategicName"],state.selected],"#d0a451",["get","strategicColor"]]);
+ strategicMap.setPaintProperty("country-fill","fill-outline-color",["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]);
+}
+function syncPixiMarkers(){
+ if(!pixiOverlayApp||!strategicMap||!strategicMapReady)return;
+ const width=$("maplibreMap").clientWidth,height=$("maplibreMap").clientHeight;
+ pixiOverlayApp.renderer.resize(width,height);
+ for(const marker of pixiMarkers){const point=strategicMap.project(marker.coordinates);marker.root.position.set(point.x,point.y);marker.root.visible=point.x>-30&&point.x<width+30&&point.y>-25&&point.y<height+25}
+}
+async function initPixiOverlay(){
+ if(!window.PIXI||!strategicMap)return;
+ try{
+  const host=$("pixiOverlay"),app=new PIXI.Application();
+  await app.init({width:host.clientWidth||900,height:host.clientHeight||420,backgroundAlpha:0,antialias:true,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2)});
+  host.replaceChildren(app.canvas);app.canvas.setAttribute("aria-hidden","true");pixiOverlayApp=app;pixiMarkers=[];
+  for(const item of strategicCapitalMarkers){const root=new PIXI.Container(),dot=new PIXI.Graphics();dot.circle(0,0,5).fill({color:0xd8b56d}).stroke({color:0xffffff,width:1.4});const label=new PIXI.Text({text:item.name,style:{fontFamily:"Arial",fontSize:11,fill:"#ffffff",stroke:{color:"#102b3a",width:3}}});label.position.set(8,-8);root.addChild(dot,label);app.stage.addChild(root);pixiMarkers.push({coordinates:item.coordinates,root})}
+  syncPixiMarkers();strategicMap.on("move",syncPixiMarkers);strategicMap.on("resize",syncPixiMarkers);
+  $("mapNote").textContent+=" Capa PixiJS activa: marcadores de Quito, Guayaquil y Cuenca.";
+ }catch(error){$("mapNote").textContent+=" La capa PixiJS no pudo iniciarse: "+error.message+".";console.warn("PixiJS overlay:",error)}
+}
+function chooseMapCountry(properties){
+ const name=properties?.strategicName||properties?.shapeName||properties?.shapeGroup;if(!name)return;
+ const territory=properties?.territoryName||name,sourceYear=properties?.sourceYear||"año no indicado",sourceLicense=properties?.sourceLicense||"licencia no indicada";
+ const chosen=country(name);
+ if(chosen){state.selected=chosen.name;render();updateSelectedCountryLayer();$("mapNote").textContent="Territorio: "+territory+" · entidad soberana/administradora: "+name+". Geometría base: "+sourceYear+". Fuente: cartografía histórica por época. Licencia: "+sourceLicense+"."}
+ else{$("orderResult").textContent="El territorio "+territory+" (entidad política: "+name+") aún no está incluido como país jugable en esta versión.";$("mapNote").textContent="Territorio: "+territory+" · entidad soberana/administradora: "+name+". Geometría base: "+sourceYear+". Fuente: cartografía histórica por época. Licencia: "+sourceLicense+"."}
 }
 async function loadMapLibreWorldMap(){
  const note=$("mapNote"),fallback=$("worldmap");
  if(!window.maplibregl||!window.maplibregl.Map)throw new Error("MapLibre GL JS no está disponible");
- note.textContent="Preparando mapa histórico de 1936 a partir de fronteras históricas y correcciones de época…";
- strategicMap=new maplibregl.Map({container:"maplibreMap",style:"https://demotiles.maplibre.org/style.json",center:[-18,18],zoom:1.25,minZoom:0.8,maxZoom:9,renderWorldCopies:true,attributionControl:true});
+ note.textContent="Preparando cartografía física y fronteras políticas de "+state.year+"…";
+ const topoStyle={version:8,sources:{topography:{type:"raster",tiles:["https://a.tile.opentopomap.org/{z}/{x}/{y}.png","https://b.tile.opentopomap.org/{z}/{x}/{y}.png","https://c.tile.opentopomap.org/{z}/{x}/{y}.png"],tileSize:256,attribution:"© OpenStreetMap contributors · SRTM · OpenTopoMap"}},layers:[{id:"topography",type:"raster",source:"topography"}]};
+ strategicMap=new maplibregl.Map({container:"maplibreMap",style:topoStyle,center:[-18,18],zoom:1.25,minZoom:0.8,maxZoom:9,renderWorldCopies:true,attributionControl:true});
  strategicMap.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:false}),"top-right");
- await new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>reject(new Error("Tiempo de espera agotado al iniciar el mapa base")),25000);
-  strategicMap.once("load",()=>{clearTimeout(timeout);resolve()});
-  strategicMap.once("error",event=>{if(!strategicMapReady){clearTimeout(timeout);reject(new Error(event?.error?.message||"No se pudo cargar el mapa base"))}});
- });
- const features=await loadHistorical1936Features();
+ await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error("Tiempo de espera agotado al iniciar el mapa base")),25000);strategicMap.once("load",()=>{clearTimeout(timeout);resolve()});strategicMap.once("error",event=>{if(!strategicMapReady){clearTimeout(timeout);reject(new Error(event?.error?.message||"No se pudo cargar el mapa base"))}})});
+ const {features,config}=await loadHistoricalFeaturesForYear(state.year);
  if(!features.length)throw new Error("La fuente histórica no entregó territorios");
  strategicCountriesGeoJSON={type:"FeatureCollection",features};
  strategicMap.addSource("strategic-countries",{type:"geojson",data:strategicCountriesGeoJSON,generateId:true});
- strategicMap.addLayer({id:"country-fill",type:"fill",source:"strategic-countries",paint:{"fill-color":["case",["==",["get","strategicName"],state.selected],"#d0a451",["get","strategicColor"]],"fill-opacity":0.94,"fill-outline-color":["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]}});
- strategicMap.addLayer({id:"country-outline",type:"line",source:"strategic-countries",paint:{"line-color":"#c2b58e","line-width":["interpolate",["linear"],["zoom"],1,0.35,5,1.15],"line-opacity":0.96}});
- strategicMap.addLayer({id:"country-labels",type:"symbol",source:"strategic-countries",minzoom:1.7,layout:{"text-field":["get","territoryName"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],1.7,9,4,12,7,14],"text-max-width":8,"text-allow-overlap":false,"text-ignore-placement":false},paint:{"text-color":"#f3ead7","text-halo-color":"#18252a","text-halo-width":1.4,"text-halo-blur":0.4}});
+ strategicMap.addLayer({id:"country-fill",type:"fill",source:"strategic-countries",paint:{"fill-color":["case",["==",["get","strategicName"],state.selected],"#d0a451",["get","strategicColor"]],"fill-opacity":0.78,"fill-outline-color":["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]}});
+ strategicMap.addLayer({id:"country-outline",type:"line",source:"strategic-countries",paint:{"line-color":"#e5d8b6","line-width":["interpolate",["linear"],["zoom"],1,0.35,5,1.15],"line-opacity":0.95}});
+ strategicMap.addLayer({id:"country-labels",type:"symbol",source:"strategic-countries",minzoom:1.7,layout:{"text-field":["get","territoryName"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],1.7,9,4,12,7,14],"text-max-width":8,"text-allow-overlap":false,"text-ignore-placement":false},paint:{"text-color":"#ffffff","text-halo-color":"#263b40","text-halo-width":1.7,"text-halo-blur":0.4}});
  strategicMap.on("click","country-fill",event=>chooseMapCountry(event.features?.[0]?.properties));
- strategicMap.on("mouseenter","country-fill",()=>{strategicMap.getCanvas().style.cursor="pointer"});
- strategicMap.on("mouseleave","country-fill",()=>{strategicMap.getCanvas().style.cursor=""});
- strategicMapReady=true;fallback.style.display="none";$("mapStage").style.display="block";
- updateSelectedCountryLayer();
- note.textContent="Mapa histórico de referencia 1936: "+features.length+" polígonos. Base vectorial de 1938 con ajustes iniciales para Etiopía, Mesopotamia/Iraq y Austria. La geometría de Austria usa un contorno contemporáneo aproximado. Fuente y licencia GPL-3.0 indicadas en la atribución.";
+ strategicMap.on("mouseenter","country-fill",()=>{strategicMap.getCanvas().style.cursor="pointer"});strategicMap.on("mouseleave","country-fill",()=>{strategicMap.getCanvas().style.cursor=""});
+ strategicMapReady=true;fallback.style.display="none";$("mapStage").style.display="block";updateSelectedCountryLayer();
+ note.textContent=config.label+": "+features.length+" entidades. "+config.note+" Base física: OpenTopoMap.";
  await initPixiOverlay();
 }
 $("zoomIn").onclick=()=>{if(strategicMap)strategicMap.zoomTo(Math.min(9,strategicMap.getZoom()+0.7),{duration:250});else{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")}};
 $("zoomOut").onclick=()=>{if(strategicMap)strategicMap.zoomTo(Math.max(.8,strategicMap.getZoom()-0.7),{duration:250});else{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")}};
-$("layer").onchange=()=>{$("mapNote").textContent="Vista política contemporánea: fronteras ADM0 procedentes de geoBoundaries gbOpen. Las capas de terreno, recursos y fronteras históricas aún no están integradas."};
+$("layer").onchange=()=>{setHistoricalMapYear(state.year).catch(error=>{$("mapNote").textContent="No se pudo cargar el preset "+state.year+": "+error.message})};
 render();
 loadMapLibreWorldMap().catch(error=>{
  if(typeof console!=="undefined"&&console.warn)console.warn("MapLibre no disponible; se activa el mapa SVG de respaldo:",error);
