@@ -429,3 +429,34 @@ test("las acciones económicas y diplomáticas no gastan tesoro cuando ya no pue
   }
   assert.equal(player.treasury, moneyBefore);
 });
+
+
+test("las órdenes escritas ejecutan las tres acciones compatibles y respetan fondos", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const player = state.countries.find((country) => country.name === "Ecuador");
+  const target = state.countries.find((country) => country.name === "Colombia");
+  player.treasury = 100;
+
+  game.document.getElementById("order").value = "invertir en infraestructura";
+  game.document.getElementById("issue").onclick();
+  assert.equal(player.industry, 26);
+  assert.equal(player.treasury, 85);
+
+  game.document.getElementById("order").value = "mejorar relaciones diplomáticas con Colombia";
+  game.document.getElementById("issue").onclick();
+  assert.equal(player.relations.Colombia, 13);
+  assert.equal(target.relations.Ecuador, 8);
+  assert.equal(player.treasury, 80);
+
+  game.document.getElementById("order").value = "mejorar estabilidad";
+  game.document.getElementById("issue").onclick();
+  assert.equal(player.stability, 72);
+  assert.equal(player.treasury, 74);
+
+  player.treasury = 4;
+  game.document.getElementById("order").value = "invertir industria";
+  game.document.getElementById("issue").onclick();
+  assert.equal(player.treasury, 4);
+  assert.match(game.document.getElementById("orderResult").textContent, /necesitas 15/);
+});
