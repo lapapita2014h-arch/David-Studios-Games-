@@ -170,7 +170,7 @@ const initialCountries=[
 {name:"China",population:380,treasury:160,industry:38,food:82,stability:50,relations:{},tech:2,ai:"prudente"},
 {name:"México",population:7.5,treasury:95,industry:30,food:73,stability:60,relations:{},tech:2,ai:"comercial"}
 ];
-let state={year:1836,month:1,turn:1,player:"Ecuador",selected:"Ecuador",countries:structuredClone(initialCountries),events:["Comienza la campaña de 1836. El gobierno define sus prioridades."],scenario:"1836 · América y el mundo",difficulty:"normal"};
+let state={year:1836,month:1,turn:1,player:"Ecuador",selected:"Ecuador",countries:structuredClone(initialCountries),events:["Comienza la campaña de 1836. El gobierno define sus prioridades."],scenario:"1836 · América y el mundo",difficulty:"normal",turnLength:"month",campaignLength:"standard",rules:"historical"};
 const $=id=>document.getElementById(id);const country=n=>state.countries.find(c=>c.name===n);
 function restoreSavedState(raw){
  const previousState=state;
