@@ -121,7 +121,7 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 <div class="advisor-actions"><button data-advisor-prompt="Dame tres órdenes útiles para mi país en esta situación.">Sugerir órdenes</button><button data-advisor-prompt="Analiza los puntos débiles de mi país y cómo mejorarlos.">Analizar mi país</button><button data-advisor-prompt="Ayúdame a redactar una instrucción personalizada para esta partida.">Crear instrucción</button></div>
 <form class="advisor-compose" id="advisorForm"><textarea id="advisorInput" placeholder="Pregunta o escribe tu propia instrucción..." rows="2"></textarea><button class="primary" type="submit">Enviar</button></form>
 </section>
-<div class="turn-shade" id="turnReport" role="dialog" aria-modal="true" aria-labelledby="turnReportTitle"><div class="turn-modal"><h2 id="turnReportTitle">Informe de resolución</h2><div class="turn-sub" id="turnReportSub">Resumen del turno</div><div class="turn-tabs" id="turnReportTabs" role="tablist" aria-label="Secciones del informe"><button type="button" class="active" data-report-tab="overview" role="tab" aria-selected="true">Resumen</button><button type="button" data-report-tab="economy" role="tab" aria-selected="false">Economía</button><button type="button" data-report-tab="society" role="tab" aria-selected="false">Sociedad</button><button type="button" data-report-tab="politics" role="tab" aria-selected="false">Gobiernos e IA</button><button type="button" data-report-tab="alerts" role="tab" aria-selected="false">Alertas</button></div><div class="turn-tab-panel" id="turnReportPanel" role="tabpanel"><div class="turn-phases" id="turnPhaseCards"></div><div class="turn-events" id="turnEventList"></div></div><div class="turn-actions"><button class="primary" id="closeTurnReport">Continuar campaña</button></div></div></div>
+<div class="turn-shade" id="turnReport" role="dialog" aria-modal="true" aria-labelledby="turnReportTitle"><div class="turn-modal"><h2 id="turnReportTitle">Informe de resolución</h2><div class="turn-sub" id="turnReportSub">Resumen del turno</div><div class="turn-tabs" id="turnReportTabs" role="tablist" aria-label="Secciones del informe"><button type="button" id="turnTabOverview" class="active" role="tab" aria-selected="true">Resumen</button><button type="button" id="turnTabEconomy" role="tab" aria-selected="false">Economía</button><button type="button" id="turnTabSociety" role="tab" aria-selected="false">Sociedad</button><button type="button" id="turnTabPolitics" role="tab" aria-selected="false">Gobiernos e IA</button><button type="button" id="turnTabAlerts" role="tab" aria-selected="false">Alertas</button></div><div class="turn-tab-panel" id="turnReportPanel" role="tabpanel"><div class="turn-phases" id="turnPhaseCards"></div><div class="turn-events" id="turnEventList"></div></div><div class="turn-actions"><button class="primary" id="closeTurnReport">Continuar campaña</button></div></div></div>
 <div class="stats" id="stats"></div>
 <div class="layout">
 <aside class="panel"><h2>Cuartel general</h2><div class="sub" id="date">Campaña: 1836 · Enero</div><div class="nav" id="nav">
@@ -374,16 +374,15 @@ society:{phases:phase.filter(x=>/población|sociedad|estabilidad/i.test(x.title)
 politics:{phases:phase.filter(x=>/gobiernos|ia|política/i.test(x.title)),events:report.filter(x=>/gobierno|decisiones automáticas|propuesta|cooperación|rechazó|amplió|reforzó|priorizó|tributo/i.test(x))},
 alerts:{phases:[],events:report.filter(x=>/alerta|crític|escasez|baja/i.test(x))}
 };
+const reportTabButtons={overview:"turnTabOverview",economy:"turnTabEconomy",society:"turnTabSociety",politics:"turnTabPolitics",alerts:"turnTabAlerts"};
 function renderReportTab(key){
 const section=reportSections[key]||reportSections.overview;
-$("turnReportTabs").querySelectorAll("[data-report-tab]").forEach(btn=>{const active=btn.dataset.reportTab===key;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",String(active));});
-const panel=$("turnReportPanel");
-panel.innerHTML='<div class="turn-phases" id="turnPhaseCards"></div><div class="turn-events" id="turnEventList"></div>';
+Object.keys(reportTabButtons).forEach(name=>{const btn=$(reportTabButtons[name]),active=name===key;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",String(active));});
 $("turnPhaseCards").innerHTML=section.phases.map(x=>'<div class="turn-phase"><strong>'+esc(x.title)+'</strong><span>'+esc(x.text)+'</span></div>').join("");
 $("turnEventList").innerHTML=section.events.map(x=>'<p>• '+esc(x)+'</p>').join("");
-if(!section.phases.length&&!section.events.length)panel.innerHTML='<div class="turn-tab-empty">No se registraron novedades en esta sección durante el turno.</div>';
+if(!section.phases.length&&!section.events.length)$("turnEventList").innerHTML='<div class="turn-tab-empty">No se registraron novedades en esta sección durante el turno.</div>';
 }
-$("turnReportTabs").querySelectorAll("[data-report-tab]").forEach(btn=>btn.onclick=()=>renderReportTab(btn.dataset.reportTab));
+Object.keys(reportTabButtons).forEach(key=>$(reportTabButtons[key]).onclick=()=>renderReportTab(key));
 renderReportTab("overview");
 $("turnReport").classList.add("open");
 }
