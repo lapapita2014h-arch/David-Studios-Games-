@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - historia-estrategica-desde-cero
+      - feature/economy-diplomacy-modules-v1
   pull_request:
     branches:
       - historia-estrategica-desde-cero
