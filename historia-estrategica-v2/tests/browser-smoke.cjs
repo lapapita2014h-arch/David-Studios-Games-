@@ -27,6 +27,49 @@ const { chromium } = require("playwright");
     if (message.type() === "error") errors.push(message.text());
   });
   page.on("dialog", (dialog) => dialog.accept());
+  await page.route("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM1/", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([
+        {
+          boundaryName: "Ecuador",
+          boundaryISO: "ECU",
+          boundaryType: "ADM1",
+          boundaryYearRepresented: "2024",
+          boundaryLicense: "CC BY 4.0",
+          simplifiedGeometryGeoJSON: "https://fixtures.example/ecuador-adm1.geojson"
+        },
+        {
+          boundaryName: "Ecuador",
+          boundaryISO: "ECU",
+          boundaryType: "ADM2",
+          simplifiedGeometryGeoJSON: "https://fixtures.example/ecuador-adm2.geojson"
+        }
+      ])
+    })
+  );
+  await page.route("https://fixtures.example/ecuador-adm1.geojson", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/geo+json",
+      body: JSON.stringify({
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: { shapeName: "Azuay", shapeID: "ECU-ADM1-1" },
+            geometry: { type: "Polygon", coordinates: [[[-79, -3], [-78, -3], [-78, -2], [-79, -3]]] }
+          },
+          {
+            type: "Feature",
+            properties: { shapeName: "Guayas", shapeID: "ECU-ADM1-2" },
+            geometry: { type: "Polygon", coordinates: [[[-80, -2], [-79, -2], [-79, -1], [-80, -2]]] }
+          }
+        ]
+      })
+    })
+  );
 
   try {
     await page.goto("http://127.0.0.1:" + address.port + "/", { waitUntil: "domcontentloaded" });
@@ -61,6 +104,13 @@ const { chromium } = require("playwright");
     await page.locator('#nav button[data-tab="world"]').click();
     await page.locator('#worldmap [data-country="Ecuador"]').click();
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
+
+    await page.locator("#load13000Admin").click();
+    await page.locator("#provinceInfo").getByText(/2 divisiones ADM1 cargadas/).waitFor();
+    assert.match(await page.locator("#provinceInfo").innerText(), /No incluye cantones, municipios, distritos/);
+    assert.equal(await page.locator("#adminLevelSelect").inputValue(), "ADM1");
+    assert.equal(await page.locator("#adminGeoMap path").count(), 2);
+    assert.match(await page.locator("#adminCountNote").innerText(), /2 divisiones ADM1/);
 
     await page.locator('#nav button[data-tab="economy"]').click();
     const industryBefore = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
