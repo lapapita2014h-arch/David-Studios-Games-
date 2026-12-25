@@ -48,6 +48,9 @@ const { chromium } = require("playwright");
     await page.locator("#advisorOpen").click();
     assert.equal(await page.locator("#advisorPanel").isVisible(), true);
     assert.match(await page.locator("#advisorStatus").innerText(), /modelo externo no conectado/);
+    await page.locator("#advisorInput").fill("analiza la situación de mi país");
+    await page.locator("#advisorForm button[type=submit]").click();
+    assert.match(await page.locator("#advisorMessages").innerText(), /Diagnóstico de Ecuador/);
     await page.locator("#advisorClose").click();
 
     await page.locator('#worldmap [data-country="Ecuador"]').click();
