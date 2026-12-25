@@ -384,3 +384,21 @@ test("un guardado con nombres de países duplicados se rechaza sin alterar la pa
   assert.equal(game.api.restoreSavedState(JSON.stringify(saved)), false);
   assert.equal(game.api.getState(), previous);
 });
+
+
+test("los tres conjuntos de reglas de campaña cambian la simulación", () => {
+  const outcomes = [];
+  for (const rules of ["sandbox", "historical", "strict"]) {
+    const game = createGame();
+    const state = game.api.getState();
+    state.rules = rules;
+    const ecuador = state.countries.find((country) => country.name === "Ecuador");
+    for (let turn = 0; turn < 12; turn++) game.api.resolveTurn();
+    outcomes.push({ rules, treasury: ecuador.treasury, population: ecuador.population });
+  }
+
+  assert.ok(outcomes[0].treasury > outcomes[1].treasury);
+  assert.ok(outcomes[1].treasury > outcomes[2].treasury);
+  assert.ok(outcomes[0].population > outcomes[1].population);
+  assert.ok(outcomes[1].population > outcomes[2].population);
+});
