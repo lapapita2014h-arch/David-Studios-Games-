@@ -476,3 +476,27 @@ test("las campañas largas aparecen en su sección de partidas", () => {
   assert.match(game.document.getElementById("longSaves").innerHTML, /Campaña extensa/);
   assert.match(game.document.getElementById("continueSaves").innerHTML, /Campaña extensa/);
 });
+
+
+test("la IA nacional conserva objetivos y las últimas ocho decisiones", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const ecuador = state.countries.find((country) => country.name === "Ecuador");
+  state.player = "Colombia";
+  state.selected = "Ecuador";
+  ecuador.treasury = 1000;
+
+  game.api.resolveTurn();
+  assert.equal(ecuador.aiMemory.length, 1);
+  assert.match(ecuador.aiMemory[0], /Priorizó el desarrollo industrial/);
+  assert.match(game.document.getElementById("selectedInfo").innerHTML, /Desarrollo equilibrado/);
+  assert.match(game.document.getElementById("selectedInfo").innerHTML, /Última decisión/);
+  assert.match(game.document.getElementById("turnEventList").innerHTML, /Decisiones automáticas/);
+
+  for (let turn = 0; turn < 11; turn++) game.api.resolveTurn();
+  assert.equal(ecuador.aiMemory.length, 8);
+
+  assert.equal(game.api.restoreSavedState(JSON.stringify(game.api.getState())), true);
+  const restored = game.api.getState().countries.find((country) => country.name === "Ecuador");
+  assert.equal(restored.aiMemory.length, 8);
+});
