@@ -1,0 +1,76 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+(async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const server = http.createServer((request, response) => {
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    response.end(html);
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
+  });
+  const errors = [];
+  page.setDefaultTimeout(7000);
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("dialog", (dialog) => dialog.accept());
+
+  try {
+    await page.goto("http://127.0.0.1:" + address.port + "/", { waitUntil: "domcontentloaded" });
+    await page.locator("#date").waitFor();
+    assert.match(await page.locator("#date").innerText(), /1836/);
+
+    await page.locator('#worldmap [data-country="Ecuador"]').click();
+    assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
+
+    const industryBefore = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
+    await page.locator("#invest").click();
+    const industryAfter = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
+    assert.equal(industryAfter, industryBefore + 4);
+
+    await page.locator("#dipTarget").selectOption("Colombia");
+    for (let attempt = 0; attempt < 5; attempt++) await page.locator("#diplomacyAction").click();
+    await page.locator("#subjectType").selectOption("vassal");
+    await page.locator("#subjectAction").click();
+    assert.match(await page.locator("#subjectInfo").innerText(), /tributo 2\/turno/);
+
+    await page.locator("#next").click();
+    await page.locator("#closeTurnReport").click();
+    assert.match(await page.locator("#date").innerText(), /Turno 2/);
+
+    await page.locator("#save").click();
+    const saved = await page.evaluate(() => Boolean(localStorage.getItem("historia-estrategica-slot-guardado-rapido")));
+    assert.equal(saved, true);
+
+    await page.reload();
+    await page.locator("#load").click();
+    assert.match(await page.locator("#subjectInfo").innerText(), /Colombia/);
+
+    const horizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    assert.equal(horizontalOverflow, false, "la vista móvil tiene desbordamiento horizontal");
+    assert.deepEqual(errors, [], "la página produjo errores de consola o JavaScript");
+
+    process.stdout.write("Browser smoke tests passed: map, economy, diplomacy, turns, saves, mobile viewport.\n");
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
