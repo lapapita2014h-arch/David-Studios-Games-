@@ -622,7 +622,7 @@ async function loadMapLibreWorldMap(){
 }
 $("zoomIn").onclick=()=>{if(strategicMap)strategicMap.zoomTo(Math.min(9,strategicMap.getZoom()+0.7),{duration:250});else{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")}};
 $("zoomOut").onclick=()=>{if(strategicMap)strategicMap.zoomTo(Math.max(.8,strategicMap.getZoom()-0.7),{duration:250});else{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")}};
-$("layer").onchange=()=>{setHistoricalMapYear(state.year).catch(error=>{$("mapNote").textContent="No se pudo cargar el preset "+state.year+": "+error.message})};
+$("layer").onchange=()=>{$("mapNote").textContent="Vista política del preset "+state.year+". "+(HISTORICAL_DATASETS[state.year]?.note||"La capa territorial usa la referencia histórica disponible.")};
 render();
 loadMapLibreWorldMap().catch(error=>{
  if(typeof console!=="undefined"&&console.warn)console.warn("MapLibre no disponible; se activa el mapa SVG de respaldo:",error);
