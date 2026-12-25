@@ -28,9 +28,9 @@ const { chromium } = require("playwright");
   });
   page.on("dialog", (dialog) => dialog.accept());
   await page.route("https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css", route => route.fulfill({status:200,contentType:"text/css",body:".maplibregl-ctrl{display:block}"}));
-  await page.route("https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.js", route => route.fulfill({status:200,contentType:"application/javascript",body:"(()=>{\nclass FakeMap{\nconstructor(options){this.options=options;this.handlers={};this.zoom=options.zoom||1;this.container=document.getElementById(options.container);this.canvas=document.createElement('canvas');this.canvas.width=900;this.canvas.height=420;this.container.appendChild(this.canvas);window.__testMap=this;setTimeout(()=>this.emit('load',{}),0)}\nonce(name,fn){this.handlers['once:'+name]=fn;return this}\non(name,layerOrFn,fn){const cb=typeof layerOrFn==='function'?layerOrFn:fn;this.handlers[name+':'+(typeof layerOrFn==='string'?layerOrFn:'')]=cb;return this}\nemit(name,event){const cb=this.handlers['once:'+name];if(cb){delete this.handlers['once:'+name];cb(event)}}\naddControl(){return this} addSource(name,source){this.sources=this.sources||{};this.sources[name]=source;return this} addLayer(layer){this.layers=this.layers||{};this.layers[layer.id]=layer;return this}\nsetPaintProperty(){return this} getCanvas(){return this.canvas} getZoom(){return this.zoom} zoomTo(value){this.zoom=value;return this}\nproject(coords){return{x:coords[0]/180*this.container.clientWidth+this.container.clientWidth/2,y:this.container.clientHeight/2-coords[1]/90*this.container.clientHeight}}\nemitLayerClick(properties){this.handlers['click:country-fill']?.({features:[{properties}]})}\n} window.maplibregl={Map:FakeMap,NavigationControl:class{}}})();"}));
+  await page.route("https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.js", route => route.fulfill({status:200,contentType:"application/javascript",body:"(()=>{\nclass FakeMap{\nconstructor(options){this.options=options;this.handlers={};this.zoom=options.zoom||1;this.container=document.getElementById(options.container);this.canvas=document.createElement('canvas');this.canvas.width=900;this.canvas.height=420;this.container.appendChild(this.canvas);window.__testMap=this;setTimeout(()=>this.emit('load',{}),0)}\nonce(name,fn){this.handlers['once:'+name]=fn;return this}\non(name,layerOrFn,fn){const cb=typeof layerOrFn==='function'?layerOrFn:fn;this.handlers[name+':'+(typeof layerOrFn==='string'?layerOrFn:'')]=cb;return this}\nemit(name,event){const cb=this.handlers['once:'+name];if(cb){delete this.handlers['once:'+name];cb(event)}}\naddControl(){return this} addSource(name,source){this.sources=this.sources||{};this.sources[name]={...source,setData(data){this.data=data}};return this} getSource(name){return this.sources?.[name]} addLayer(layer){this.layers=this.layers||{};this.layers[layer.id]=layer;return this}\nsetPaintProperty(){return this} getCanvas(){return this.canvas} getZoom(){return this.zoom} zoomTo(value){this.zoom=value;return this}\nproject(coords){return{x:coords[0]/180*this.container.clientWidth+this.container.clientWidth/2,y:this.container.clientHeight/2-coords[1]/90*this.container.clientHeight}}\nemitLayerClick(properties){this.handlers['click:country-fill']?.({features:[{properties}]})}\n} window.maplibregl={Map:FakeMap,NavigationControl:class{}}})();"}));
   await page.route("https://cdn.jsdelivr.net/npm/pixi.js@8.24.0/dist/pixi.min.js", route => route.fulfill({status:200,contentType:"application/javascript",body:"(()=>{\nclass Container{constructor(){this.children=[];this.position={set:(x,y)=>{this.x=x;this.y=y}};this.visible=true}addChild(child){this.children.push(child);return child}}\nclass Graphics{circle(){return this}fill(){return this}stroke(){return this}}\nclass Text{constructor(config){this.config=config;this.position={set:(x,y)=>{this.x=x;this.y=y}}}}\nclass Application{async init(){this.canvas=document.createElement('canvas');this.renderer={resize:()=>{}};this.stage=new Container();this.ticker={add:()=>{}}}}\nwindow.PIXI={Application,Container,Graphics,Text};})();"}));
-  await page.route("https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1938.geojson", route =>
+  await page.route("**/geojson/world_*.geojson", route =>
     route.fulfill({
       status: 200,
       contentType: "application/geo+json",
@@ -48,6 +48,7 @@ const { chromium } = require("playwright");
       })
     })
   );
+  await page.route("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson", route => route.fulfill({status:200,contentType:"application/geo+json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({type:"FeatureCollection",features:[{type:"Feature",properties:{ADMIN:"Ecuador",SOVEREIGNT:"Ecuador"},geometry:{type:"Polygon",coordinates:[[[-81,1],[-75,1],[-75,-5],[-81,-5],[-81,1]]]}}]})}));
   await page.route("https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM0/", route =>
     route.fulfill({
       status: 200,
@@ -160,8 +161,13 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#orderResult").innerText(), /Orden ambigua/);
 
     await page.locator('#nav button[data-tab="world"]').click();
-    await page.locator("#mapNote").getByText(/Mapa histórico de referencia 1936/).waitFor();
+    await page.locator("#mapNote").getByText(/aproximación para 1836/).waitFor();
     await page.locator("#mapNote").getByText(/PixiJS activa/).waitFor();
+    const eraCoverage = await page.evaluate(async () => { const counts={}; for (const year of [1836,1914,1936,1945,1991,2026]) counts[year]=(await window.setHistoricalMapYear(year)).length; return counts; });
+    assert.ok(Object.values(eraCoverage).every(count => count > 0), "cada preset debe cargar geometrías territoriales");
+    assert.match(await page.locator("#mapNote").innerText(), /2026/);
+    await page.evaluate(() => window.setHistoricalMapYear(1936));
+    await page.locator("#mapNote").getByText(/aproximación para 1936/).waitFor();
     const mapCheck = await page.evaluate(() => ({
       layers: Object.keys(window.__testMap.layers || {}),
       features: window.__testMap.sources["strategic-countries"].data.features.map(f => f.properties)
