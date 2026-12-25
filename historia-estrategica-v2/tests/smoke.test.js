@@ -36,6 +36,10 @@ function createGame() {
           if (!listeners.has(name)) listeners.set(name, []);
           listeners.get(name).push(callback);
         },
+        dispatchEvent(event) {
+          for (const callback of listeners.get(event.type) || []) callback(event);
+          return true;
+        },
         setAttribute(name, value) { this.attributes[name] = value; },
         appendChild() {},
         focus() {},
