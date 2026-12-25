@@ -201,7 +201,7 @@ const { chromium } = require("playwright");
     await page.locator("#turnTabEconomy").click();
     assert.match(await page.locator("#turnReportPanel").innerText(), /Economía mundial/);
     await page.locator("#turnTabPolitics").click();
-    assert.match(await page.locator("#turnReportTabs [data-report-tab=\"politics\"]").getAttribute("aria-selected"), /true/);
+    assert.match(await page.locator("#turnTabPolitics").getAttribute("aria-selected"), /true/);
     await page.locator("#turnTabOverview").click();
     await page.locator("#closeTurnReport").click();
     assert.match(await page.locator("#date").innerText(), /Turno 2/);
