@@ -11,7 +11,7 @@ on:
 
 jobs:
   smoke-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,3 +21,9 @@ jobs:
           node-version: 24
       - name: Run simulation smoke tests
         run: node --test historia-estrategica-v2/tests/smoke.test.js
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run mobile browser smoke tests
+        run: node historia-estrategica-v2/tests/browser-smoke.cjs
