@@ -183,13 +183,20 @@ function restoreSavedState(raw){
   const validDifficulty=["very-easy","easy","normal","hard","impossible"];
   state={year:1836,month:1,turn:1,player:"Ecuador",selected:"Ecuador",countries:structuredClone(initialCountries),events:[],scenario:"Campaña",difficulty:"normal",turnLength:"month",campaignLength:"standard",rules:"historical",...saved};
   state.countries=state.countries.filter(c=>c&&typeof c.name==="string").map(c=>({...c,population:Number.isFinite(Number(c.population))?Math.max(0,Number(c.population)):0,treasury:Number.isFinite(Number(c.treasury))?Number(c.treasury):0,industry:Number.isFinite(Number(c.industry))?Math.max(0,Math.min(100,Number(c.industry))):0,food:Number.isFinite(Number(c.food))?Math.max(0,Math.min(100,Number(c.food))):0,stability:Number.isFinite(Number(c.stability))?Math.max(0,Math.min(100,Number(c.stability))):0,tech:Number.isFinite(Number(c.tech))?Math.max(1,Math.min(10,Number(c.tech))):1,relations:c.relations&&typeof c.relations==="object"?Object.fromEntries(Object.entries(c.relations).filter(([k,v])=>typeof k==="string"&&Number.isFinite(Number(v))).map(([k,v])=>[k,Math.max(-100,Math.min(100,Number(v)))])):{},overlord:typeof c.overlord==="string"?c.overlord:null,subjectType:["vassal","puppet","satellite"].includes(c.subjectType)?c.subjectType:null,previousAi:["equilibrado","diplomático","prudente","expansivo","comercial"].includes(c.previousAi)?c.previousAi:null}));
+  const countryNames=new Set();state.countries.forEach(c=>{if(!c.name.trim()||countryNames.has(c.name))throw new Error("Nombres de países duplicados o vacíos");countryNames.add(c.name)});
   state.countries.forEach(c=>{if(!c.overlord||c.overlord===c.name||!state.countries.some(x=>x.name===c.overlord)||!c.subjectType){c.overlord=null;c.subjectType=null;c.previousAi=null}});
   state.countries.forEach(c=>{if(c.overlord){const seen=new Set([c.name]);let next=c.overlord;while(next){if(seen.has(next)){c.overlord=null;c.subjectType=null;c.previousAi=null;break}seen.add(next);next=state.countries.find(x=>x.name===next)?.overlord||null}}});
   if(!state.countries.some(c=>c.name===state.player))throw new Error("El país principal no existe");
   if(!state.countries.some(c=>c.name===state.selected))state.selected=state.player;
   if(!validDifficulty.includes(state.difficulty))state.difficulty="normal";
   if(!["month","quarter","year"].includes(state.turnLength))state.turnLength="month";
-  if(!Array.isArray(state.events))state.events=[];
+  if(!["standard","long"].includes(state.campaignLength))state.campaignLength="standard";
+  if(!["historical","sandbox","strict"].includes(state.rules))state.rules="historical";
+  state.year=Number.isFinite(Number(state.year))?Math.max(1800,Math.min(9999,Math.trunc(Number(state.year)))):1836;
+  state.month=Number.isFinite(Number(state.month))?Math.max(1,Math.min(12,Math.trunc(Number(state.month)))):1;
+  state.turn=Number.isFinite(Number(state.turn))?Math.max(1,Math.min(1000000000,Math.trunc(Number(state.turn)))):1;
+  if(typeof state.scenario!=="string")state.scenario="Campaña";
+  state.events=Array.isArray(state.events)?state.events.filter(e=>typeof e==="string").slice(0,60):[];
   render();return true;
  }catch(error){state=previousState;alert("No se pudo cargar esta partida: el guardado está dañado o no es compatible.");return false}
 }
