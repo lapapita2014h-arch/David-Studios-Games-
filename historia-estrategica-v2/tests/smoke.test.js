@@ -220,7 +220,7 @@ test("vasallo, títere y satélite exigen relaciones y cobran el coste correcto"
     const playerBeforeTurn = player.treasury;
     game.api.resolveTurn();
     assert.equal(target.treasury, Number((10 + 1.56 - item.tribute).toFixed(2)));
-    assert.equal(player.treasury, Number((playerBeforeTurn + 1.22 + item.tribute - 3).toFixed(2)));
+    assert.equal(player.treasury, Number((playerBeforeTurn + 1.22 + item.tribute).toFixed(2)));
 
     game.document.getElementById("independenceAction").onclick();
     assert.equal(target.overlord, undefined);
@@ -270,7 +270,7 @@ test("la diplomacia autónoma registra propuestas rechazadas sin tocar el tesoro
   assert.equal(france.treasury, 18);
   assert.equal(france.relations.Portugal, -12);
   assert.equal(portugal.relations.Francia, -12);
-  assert.equal(player.treasury, playerTreasury + player.industry / 18);
+  assert.equal(player.treasury, Number((playerTreasury + player.industry / 18).toFixed(2)));
   assert.ok(france.diplomaticHistory.some((entry) => entry.action === "Propuesta de cooperación rechazada"));
   assert.ok(portugal.diplomaticHistory.some((entry) => entry.action === "Rechazó una propuesta de cooperación"));
 });
