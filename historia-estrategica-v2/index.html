@@ -477,7 +477,7 @@ $("zoomOut").onclick=()=>{if(strategicMap)strategicMap.zoomTo(Math.max(.8,strate
 $("layer").onchange=()=>{$("mapNote").textContent="Vista política contemporánea: fronteras ADM0 procedentes de geoBoundaries gbOpen. Las capas de terreno, recursos y fronteras históricas aún no están integradas."};
 render();
 loadMapLibreWorldMap().catch(error=>{
- console.warn("MapLibre no disponible; se activa el mapa SVG de respaldo:",error);
+ if(typeof console!=="undefined"&&console.warn)console.warn("MapLibre no disponible; se activa el mapa SVG de respaldo:",error);
  $("mapStage").style.display="none";$("worldmap").style.display="block";
  $("mapNote").textContent="MapLibre no pudo iniciarse ("+error.message+"). Se usa el mapa SVG de respaldo con fronteras ADM0 de geoBoundaries.";
  if(typeof fetch==="function")loadRealWorldMap();
