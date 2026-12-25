@@ -127,7 +127,7 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 <button class="active" data-tab="world">◎ Mapa mundial</button><button data-tab="country">♜ País y gobierno</button><button data-tab="economy">◈ Economía</button><button data-tab="diplomacy">⚖ Diplomacia</button><button data-tab="technology">⌘ Tecnología</button><button data-tab="events">▤ Crónica</button><button data-tab="scenarios">▦ Campañas</button>
 </div><hr style="border-color:var(--line);margin:14px 0"><h3>Países</h3><div class="countrylist" id="countries"></div></aside>
 <main>
-<section class="section active" id="tab-world"><div class="mapbox"><div class="maphead"><strong>Mapa estratégico · Vista regional</strong><div class="row"><select id="layer"><option value="ecuador-claim" selected>Ecuador amazónico · escenario alternativo</option><option value="political">Político</option><option value="terrain">Terreno</option><option value="resources">Recursos</option></select><button id="zoomIn">＋</button><button id="zoomOut">－</button></div></div>
+<section class="section active" id="tab-world"><div class="mapbox"><div class="maphead"><strong>Mapa estratégico · Vista regional</strong><div class="row"><select id="layer"><option value="political" selected>Político · fronteras actuales</option></select><button id="zoomIn">＋</button><button id="zoomOut">－</button></div></div>
 <svg class="map" id="worldmap" viewBox="0 0 900 520" role="img" aria-label="Mapa geográfico mundial con fronteras nacionales reales">
 <rect width="900" height="520" fill="#102b3a"/><g id="maplands"><text x="450" y="255" text-anchor="middle" fill="#d5e0e5" font-size="18">Cargando cartografía mundial real…</text></g></svg></div>
 <div class="notice" id="mapNote">Cartografía mundial geográfica · fronteras nacionales ADM0. Fuente: geoBoundaries gbOpen. Selecciona un país en el mapa para identificarlo.</div><div class="panel" id="provincePanel"><h3>Divisiones administrativas globales</h3><p class="muted" id="adminCountNote">Catálogo administrativo contemporáneo; geometrías pendientes.</p><div class="row"><button id="loadGlobalAdmin" class="primary">Consultar catálogo ADM1</button><button id="load13000Admin" class="primary">Cargar provincias del mundo</button></div><div class="row"><div style="flex:1"><label for="adminLevelSelect">Nivel administrativo</label><select id="adminLevelSelect"><option value="ADM1">ADM1 · Provincias, estados y equivalentes</option></select></div><div style="flex:1"><label for="adminCountrySelect">País</label><select id="adminCountrySelect"></select></div></div><div class="countrylist" id="provinceList"></div><svg id="adminGeoMap" viewBox="0 0 900 420" role="img" aria-label="Geometrías administrativas del país seleccionado" style="width:100%;height:300px;background:#12232b;border:1px solid #36505d;border-radius:7px;margin-top:8px;display:none"></svg><div class="notice" id="provinceInfo" aria-live="polite"></div></div></section>
@@ -289,7 +289,6 @@ selectedAdminCountry=preferred.boundaryName;
 geoAdminFeatures=geoAdminAllUnits.filter(f=>f.properties?.__country===selectedAdminCountry);
 selectedProvince=geoAdminFeatures[0]?.properties?.shapeName||geoAdminFeatures[0]?.properties?.shapeGroup||"";
 $("adminLevelSelect").value="ADM1";drawAdminGeoMap(geoAdminFeatures);render();
-loadRealWorldMap();
 $("adminCountNote").textContent=loaded.length+" divisiones ADM1 · "+countries.length+" países · solo primer nivel administrativo.";
 $("provinceInfo").innerHTML="<strong>"+loaded.length+" divisiones ADM1 cargadas.</strong><p>Incluye provincias, estados, regiones o equivalentes de primer nivel. No incluye cantones, municipios, distritos ni subdivisiones inferiores. Fuente: geoBoundaries gbOpen ADM1; los años y licencias varían por país.</p>";
 button.textContent="Provincias ADM1 cargadas";
@@ -374,7 +373,7 @@ async function loadRealWorldMap(){
   const metadata=await metaRes.json();
   if(!Array.isArray(metadata))throw new Error("Catálogo ADM0 inválido");
   const countries=metadata.filter(m=>m.boundaryType==="ADM0"&&m.simplifiedGeometryGeoJSON);
-  const results=await Promise.allSettled(countries.map(async m=>{const r=await fetch(m.simplifiedGeometryGeoJSON);if(!r.ok)throw new Error("HTTP "+r.status);const g=await r.json();return {meta:m,features:Array.isArray(g.features)?g.features:[]}}));
+  const results=[];for(let i=0;i<countries.length;i+=8){const batch=countries.slice(i,i+8);const settled=await Promise.allSettled(batch.map(async m=>{const r=await fetch(m.simplifiedGeometryGeoJSON);if(!r.ok)throw new Error("HTTP "+r.status);const g=await r.json();return {meta:m,features:Array.isArray(g.features)?g.features:[]}}));results.push(...settled);$("mapNote").textContent="Descargando fronteras reales: "+Math.min(i+batch.length,countries.length)+" de "+countries.length+" países/territorios…"}
   const paths=[];
   results.forEach(result=>{if(result.status!=="fulfilled")return;const {meta,features}=result.value;features.forEach(f=>{const d=worldGeometryPath(f.geometry);if(!d)return;const name=f.properties?.shapeName||f.properties?.shapeGroup||meta.boundaryName;paths.push('<path class="land world-country" data-country="'+esc(name)+'" data-iso="'+esc(meta.boundaryISO)+'" d="'+d+'" fill-rule="evenodd"><title>'+esc(name)+' · '+esc(meta.boundaryISO)+'</title></path>')})});
   if(!paths.length)throw new Error("La fuente no entregó polígonos ADM0 utilizables");
@@ -387,7 +386,7 @@ async function loadRealWorldMap(){
 }
 
 $("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};$("zoomOut").onclick=()=>{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};
-$("layer").onchange=e=>{document.querySelectorAll(".land").forEach(el=>{el.style.fill=e.target.value==="terrain"?"#6d7761":e.target.value==="resources"?"#82734e":""});$("ecuadorAmazonOverlay").style.display=e.target.value==="ecuador-claim"?"":"none";$("mapNote").textContent=e.target.value==="ecuador-claim"?"Capa alternativa de campaña: Ecuador aparece extendido hacia sectores del Alto Solimões y Mapari. El sombreado es esquemático, no una frontera internacional histórica verificada ni prueba de control efectivo.":"Selecciona una región o país para consultar su situación. El mapa base sigue siendo esquemático y no sustituye cartografía histórica detallada."};
+$("layer").onchange=()=>{$("mapNote").textContent="Vista política contemporánea: fronteras nacionales ADM0 procedentes de geoBoundaries gbOpen. Las capas de terreno, recursos y fronteras históricas aún no están integradas.";};
 render();
 loadRealWorldMap();
 
