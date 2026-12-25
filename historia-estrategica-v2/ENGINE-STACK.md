@@ -53,8 +53,10 @@ El objetivo de contexto de hasta 2,5 millones de palabras se implementará media
 
 - MapLibre ya está integrado en el mapa principal: carga límites ADM0 GeoJSON desde geoBoundaries, permite seleccionar países y controla el zoom.
 - El estilo de teselas de demostración solo aporta el mapa base; las fronteras políticas se cargan por separado desde geoBoundaries.
+- Cada geometría seleccionable conserva nombre, ISO, año representado, identificador, URL de origen y licencia declarada por geoBoundaries; la selección muestra el año y la licencia.
+- Se comprobó que el catálogo ADM0 responde en vivo. La ficha de Ecuador declara año representado 2011 y licencia CC0; por ello no debe confundirse con una frontera histórica ni asumirse que representa automáticamente el año 2026.
 - El SVG ADM0 se conserva como respaldo si MapLibre o el estilo base no están disponibles.
-- La integración pasó las pruebas automatizadas de navegador y móvil con datos simulados; falta validación visual con la fuente geográfica en vivo y pruebas de rendimiento con cobertura mundial completa.
+- Las pruebas automatizadas pasan con fixtures y dobles de prueba; falta una comprobación visual de extremo a extremo con la biblioteca real y pruebas de rendimiento con cobertura mundial completa.
 
 ### PixiJS — capa gráfica 2D
 
@@ -96,15 +98,15 @@ Una función solo pasa a la campaña principal cuando:
 - no convierte datos desconocidos en datos ficticios;
 - sus interacciones principales han sido probadas en navegador real o automatizado.
 
-El flujo de comprobaciones del commit `ebd32f2` terminó correctamente: pruebas de simulación y pruebas de navegador móvil pasaron. El flujo independiente de publicación de GitHub Pages falló; no se afirma que haya una nueva versión publicada. La validación automatizada usa dobles para MapLibre/PixiJS y fixtures de geoBoundaries, por lo que aún no equivale a una prueba de cartografía real en vivo.
+El flujo de comprobaciones del commit `311a7c3` terminó correctamente: pruebas de simulación y navegador móvil pasaron. El commit posterior `8558a10` añadió `actions/configure-pages@v5`; su comprobación continúa ejecutándose. La publicación de GitHub Pages sigue fallando antes de exponer pasos o registros útiles; no se afirma que exista una nueva versión publicada. Puede requerir habilitar GitHub Pages con origen `GitHub Actions` en la configuración del repositorio. La validación automatizada usa dobles para MapLibre/PixiJS y fixtures de geoBoundaries, por lo que aún no equivale a una prueba visual real de la cartografía.
 
 ## 7. Estado conocido de los componentes
 
 | Componente | Estado honesto |
 |---|---|
-| Mapa mundial ADM0 basado en geoBoundaries | Implementado en el prototipo SVG; depende de conexión y no es histórico |
+| Mapa mundial ADM0 basado en geoBoundaries | Integrado en MapLibre con respaldo SVG; catálogo vivo comprobado; fechas y licencias por territorio; no es mapa histórico |
 | Carga de provincias ADM1 | Implementada; cobertura y geometrías dependen de la fuente |
-| MapLibre en mapa principal | Integrado; pruebas de navegador y móvil superadas con fuentes simuladas; pendiente validación de datos en vivo y rendimiento |
+| MapLibre en mapa principal | Integrado; metadatos de procedencia y licencia visibles al seleccionar; pendiente validación visual real y rendimiento |
 | Godot 4.8 | Evaluación futura; no integrado |
 | PixiJS en mapa principal | Integrado como overlay de marcadores; falta validación visual con biblioteca real y más capas de juego |
 | Asesor local | Demostración heurística; no es un LLM conectado |
