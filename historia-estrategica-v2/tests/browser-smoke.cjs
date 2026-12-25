@@ -61,9 +61,12 @@ const { chromium } = require("playwright");
     await page.locator("#subjectAction").click();
     assert.match(await page.locator("#subjectInfo").innerText(), /tributo 2\/turno/);
 
+    await page.locator('#nav button[data-tab="world"]').click();
+    await page.locator('#worldmap [data-country="Colombia"]').click();
     await page.locator("#next").click();
     await page.locator("#closeTurnReport").click();
     assert.match(await page.locator("#date").innerText(), /Turno 2/);
+    assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
 
     await page.locator("#save").click();
     const saved = await page.evaluate(() => Boolean(localStorage.getItem("historia-estrategica-slot-guardado-rapido")));
@@ -71,6 +74,7 @@ const { chromium } = require("playwright");
 
     await page.reload();
     await page.locator("#load").click();
+    assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
     await page.locator('#nav button[data-tab="diplomacy"]').click();
     assert.match(await page.locator("#subjectInfo").innerText(), /Colombia/);
 
