@@ -131,14 +131,17 @@ test("la IA no toma decisiones por el país del jugador, pero sí por países no
   const state = game.api.getState();
   const ecuador = state.countries.find((country) => country.name === "Ecuador");
   const industry = ecuador.industry;
+  const memoryBefore = ecuador.aiMemory ? ecuador.aiMemory.length : 0;
 
   game.api.resolveTurn();
   assert.equal(ecuador.industry, industry);
+  assert.equal(ecuador.aiMemory ? ecuador.aiMemory.length : 0, memoryBefore);
 
   state.player = "Colombia";
   const before = ecuador.industry;
   game.api.resolveTurn();
   assert.equal(ecuador.industry, before + 1);
+  assert.equal(ecuador.aiMemory.length, memoryBefore + 1);
 });
 
 test("los cinco niveles de dificultad producen resultados distintos en turnos mensuales", () => {
