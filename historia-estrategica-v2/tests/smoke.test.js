@@ -173,11 +173,11 @@ test("vasallo, títere y satélite exigen relaciones y cobran el coste correcto"
     const target = state.countries.find((country) => country.name === "Colombia");
     target.ai = "diplomático";
     target.relations.Ecuador = item.relation;
-    game.elements.get("dipTarget").value = "Colombia";
-    game.elements.get("subjectType").value = item.type;
+    game.document.getElementById("dipTarget").value = "Colombia";
+    game.document.getElementById("subjectType").value = item.type;
 
     const moneyBefore = player.treasury;
-    game.elements.get("subjectAction").onclick();
+    game.document.getElementById("subjectAction").onclick();
 
     assert.equal(target.overlord, "Ecuador");
     assert.equal(target.subjectType, item.type);
@@ -190,7 +190,7 @@ test("vasallo, títere y satélite exigen relaciones y cobran el coste correcto"
     assert.equal(target.treasury, Number((10 + 1.56 - item.tribute).toFixed(2)));
     assert.equal(player.treasury, Number((playerBeforeTurn + 1.22 + item.tribute).toFixed(2)));
 
-    game.elements.get("independenceAction").onclick();
+    game.document.getElementById("independenceAction").onclick();
     assert.equal(target.overlord, undefined);
     assert.equal(target.subjectType, undefined);
     assert.equal(target.ai, "diplomático");
@@ -203,18 +203,18 @@ test("una negociación rechazada por umbral o fondos no cambia la partida", () =
   const state = game.api.getState();
   const player = state.countries.find((country) => country.name === "Ecuador");
   const target = state.countries.find((country) => country.name === "Colombia");
-  game.elements.get("dipTarget").value = "Colombia";
-  game.elements.get("subjectType").value = "puppet";
+  game.document.getElementById("dipTarget").value = "Colombia";
+  game.document.getElementById("subjectType").value = "puppet";
 
   target.relations.Ecuador = 44;
   const initialMoney = player.treasury;
-  game.elements.get("subjectAction").onclick();
+  game.document.getElementById("subjectAction").onclick();
   assert.equal(target.overlord, undefined);
   assert.equal(player.treasury, initialMoney);
 
   target.relations.Ecuador = 45;
   player.treasury = 29;
-  game.elements.get("subjectAction").onclick();
+  game.document.getElementById("subjectAction").onclick();
   assert.equal(target.overlord, undefined);
   assert.equal(player.treasury, 29);
 });
@@ -225,9 +225,9 @@ test("el guardado conserva dependencias y perfil previo, y rechaza ciclos dañad
   const target = state.countries.find((country) => country.name === "Colombia");
   target.ai = "diplomático";
   target.relations.Ecuador = 20;
-  game.elements.get("dipTarget").value = "Colombia";
-  game.elements.get("subjectType").value = "vassal";
-  game.elements.get("subjectAction").onclick();
+  game.document.getElementById("dipTarget").value = "Colombia";
+  game.document.getElementById("subjectType").value = "vassal";
+  game.document.getElementById("subjectAction").onclick();
 
   assert.equal(game.api.restoreSavedState(JSON.stringify(game.api.getState())), true);
   const restored = game.api.getState();
@@ -259,7 +259,7 @@ test("el guardado conserva dependencias y perfil previo, y rechaza ciclos dañad
 
 test("el mapa no rompe la interfaz al pulsar un país aún no simulado", () => {
   const game = createGame();
-  const map = game.elements.get("worldmap");
+  const map = game.document.getElementById("worldmap");
   const click = map.listeners.get("click")[0];
 
   click({ target: { closest: () => ({ dataset: { country: "México" } }) } });
@@ -267,7 +267,7 @@ test("el mapa no rompe la interfaz al pulsar un país aún no simulado", () => {
 
   click({ target: { closest: () => ({ dataset: { country: "Argentina" } }) } });
   assert.equal(game.api.getState().selected, "México");
-  assert.match(game.elements.get("orderResult").textContent, /aún no está incluido/);
+  assert.match(game.document.getElementById("orderResult").textContent, /aún no está incluido/);
 });
 
 test("los guardados rápidos se pueden cargar y el HTML de guardados escapa contenido externo", () => {
@@ -275,10 +275,10 @@ test("los guardados rápidos se pueden cargar y el HTML de guardados escapa cont
   const state = game.api.getState();
   const player = state.countries.find((country) => country.name === "Ecuador");
 
-  game.elements.get("save").onclick();
+  game.document.getElementById("save").onclick();
   assert.ok(game.localStorage.getItem("historia-estrategica-slot-guardado-rapido"));
   player.treasury = 1;
-  game.elements.get("load").onclick();
+  game.document.getElementById("load").onclick();
   assert.equal(game.api.getState().countries.find((country) => country.name === "Ecuador").treasury, 80);
 
   const hostile = '<img src=x onerror=alert(1)>';
@@ -291,20 +291,20 @@ test("los guardados rápidos se pueden cargar y el HTML de guardados escapa cont
     savedAt: 0
   }));
   game.document.dispatchEvent(new Event("historia-saves-updated"));
-  const cards = game.elements.get("menuSaves").innerHTML;
+  const cards = game.document.getElementById("menuSaves").innerHTML;
   assert.ok(cards.includes("&lt;img"));
   assert.ok(!cards.includes("<img"));
 });
 
 test("la configuración de campaña inicia el país, año y reglas elegidos", () => {
   const game = createGame();
-  game.elements.get("setupDate").value = "1914";
-  game.elements.get("setupCountry").value = "México";
-  game.elements.get("setupDifficulty").value = "hard";
-  game.elements.get("setupTurn").value = "quarter";
-  game.elements.get("setupCampaignLength").value = "long";
-  game.elements.get("setupRules").value = "historical";
-  game.elements.get("setupStart").onclick();
+  game.document.getElementById("setupDate").value = "1914";
+  game.document.getElementById("setupCountry").value = "México";
+  game.document.getElementById("setupDifficulty").value = "hard";
+  game.document.getElementById("setupTurn").value = "quarter";
+  game.document.getElementById("setupCampaignLength").value = "long";
+  game.document.getElementById("setupRules").value = "historical";
+  game.document.getElementById("setupStart").onclick();
 
   const state = game.api.getState();
   assert.equal(state.year, 1914);
