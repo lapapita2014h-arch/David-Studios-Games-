@@ -53,3 +53,17 @@ export function calculateAnnualBalance(country, completedResearch = []) {
     report: { income, tradeBonus, populationGrowth, stabilityChange: nextCountry.stability - country.stability }
   };
 }
+
+/**
+ * Balance de un periodo de campaña v2. Mantiene la escala original de ingresos
+ * (industria × meses / 18) para que la migración modular no altere partidas.
+ */
+export function calculateCampaignPeriodBalance(country, months = 1, incomeFactor = 1) {
+  if (!country || !Number.isFinite(country.treasury) || !Number.isFinite(country.industry) ||
+      !Number.isFinite(months) || months <= 0 || !Number.isFinite(incomeFactor) || incomeFactor < 0) {
+    throw new Error("Parámetros de balance del periodo inválidos.");
+  }
+  const income = Math.max(0, Number((country.industry * (months / 18) * incomeFactor).toFixed(2)));
+  const nextCountry = { ...country, treasury: Number((country.treasury + income).toFixed(2)) };
+  return { country: nextCountry, report: { income, months, incomeFactor } };
+}
