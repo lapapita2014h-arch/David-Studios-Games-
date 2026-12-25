@@ -83,7 +83,7 @@ function createGame() {
   });
 
   vm.runInContext(
-    gameScript + "\n;globalThis.__gameTest = { getState: () => state, resolveTurn, restoreSavedState, render, openCampaignSetup };",
+    gameScript + "\n;globalThis.__gameTest = { getState: () => state, resolveTurn, restoreSavedState, render, openCampaignSetup, getAdminData: () => ({ countries: adminCountries, catalog: globalAdmin1 }) };",
     context,
     { timeout: 1500 }
   );
@@ -97,16 +97,41 @@ function createGame() {
   };
 }
 
-test("inicia con nueve países jugables y una capa cartográfica dinámica", () => {
+test("inicia con 56 países jugables y catálogos administrativos sin duplicados", () => {
   const game = createGame();
   const countries = game.api.getState().countries.map((country) => country.name);
+  const admin = game.api.getAdminData();
+  const divisions = Object.values(admin.catalog).flat();
 
-  assert.equal(countries.length, 9);
+  assert.equal(countries.length, 56);
+  assert.equal(new Set(countries).size, 56);
+  assert.equal(admin.countries.length, 73);
+  assert.equal(divisions.length, 1746);
+  assert.ok(admin.catalog.Kenia.length >= 47);
+  assert.ok(admin.catalog.Ecuador.some((unit) => unit.name === "Azuay"));
   assert.match(html, /id="maplibreMap"/);
   assert.match(html, /addSource\("strategic-countries"/);
   assert.match(html, /strategicName:/);
   assert.match(html, /loadRealWorldMap\(\)/);
   assert.equal(game.api.getState().turnLength, "month");
+});
+
+test("los buscadores filtran países y divisiones administrativas", () => {
+  const game = createGame();
+  const countrySearch = game.document.getElementById("countrySearch");
+  countrySearch.value = "Canadá";
+  countrySearch.listeners.get("input")[0]();
+  assert.match(game.document.getElementById("countries").innerHTML, /Canadá/);
+  assert.doesNotMatch(game.document.getElementById("countries").innerHTML, /Ecuador/);
+  assert.match(game.document.getElementById("countryCount").textContent, /1 de 56/);
+
+  countrySearch.value = "";
+  countrySearch.listeners.get("input")[0]();
+  const adminSearch = game.document.getElementById("adminSearch");
+  adminSearch.value = "Azuay";
+  adminSearch.listeners.get("input")[0]();
+  assert.match(game.document.getElementById("provinceList").innerHTML, /Azuay/);
+  assert.doesNotMatch(game.document.getElementById("provinceList").innerHTML, /Guayas/);
 });
 
 test("los turnos mensuales, trimestrales y anuales avanzan correctamente", () => {
@@ -284,7 +309,7 @@ test("el guardado conserva dependencias y perfil previo, y rechaza ciclos dañad
   assert.equal(game.api.getState(), previousState);
 });
 
-test("el mapa no rompe la interfaz al pulsar un país aún no simulado", () => {
+test("el mapa distingue los países jugables de territorios sin simulación", () => {
   const game = createGame();
   const map = game.document.getElementById("worldmap");
   const click = map.listeners.get("click")[0];
@@ -292,7 +317,7 @@ test("el mapa no rompe la interfaz al pulsar un país aún no simulado", () => {
   click({ target: { closest: () => ({ dataset: { country: "México" } }) } });
   assert.equal(game.api.getState().selected, "México");
 
-  click({ target: { closest: () => ({ dataset: { country: "Argentina" } }) } });
+  click({ target: { closest: () => ({ dataset: { country: "Territorio no catalogado" } }) } });
   assert.equal(game.api.getState().selected, "México");
   assert.match(game.document.getElementById("orderResult").textContent, /aún no está incluido/);
 });
