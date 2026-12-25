@@ -187,7 +187,7 @@ const { chromium } = require("playwright");
     await page.locator("#adminGeoMap path[data-province=\"Guayas\"]").click();
     assert.match(await page.locator("#provinceInfo").innerText(), /Guayas/);
     assert.equal(await page.locator("#adminGeoMap path[data-province=\"Guayas\"]").getAttribute("aria-pressed"), "true");
-    assert.match(await page.locator("#adminCountNote").innerText(), /2 divisiones ADM1/);
+    assert.match(await page.locator("#adminCountNote").innerText(), /2 unidades administrativas/);
     assert.equal(await page.locator("#adminCountrySelect").inputValue(), "ECU");
     await page.locator("#adminSearch").fill("Azuay");
     assert.equal(await page.locator("#provinceList .country").count(), 1);
