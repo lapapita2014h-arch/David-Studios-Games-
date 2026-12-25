@@ -154,3 +154,10 @@ La rama incorpora una base física de relieve mediante teselas OpenTopoMap y con
 - Godot 4 — exportación web: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
 - Godot — política de versiones: https://docs.godotengine.org/en/stable/about/release_policy.html
 - geoBoundaries: https://www.geoboundaries.org/
+
+
+### Actualizaciones administrativas verificadas en diciembre de 2026
+
+- Vietnam: el catálogo local usa 34 unidades de nivel provincial, conforme a la reorganización de 2025; el portal del Gobierno publicó los nombres de las 34 provincias y ciudades, y el Ministerio de Finanzas mantiene el directorio actualizado de unidades administrativas. La lista local puede requerir ajustes de nomenclatura frente a las revisiones posteriores.
+- Argelia: el catálogo local contiene 69 wilayas. La Ley 26-06 de abril de 2026 estableció el nuevo découpage de 69 wilayas y el Journal officiel publicó los nombres de las 11 nuevas wilayas numeradas de 59 a 69.
+- Fuentes de verificación: Gobierno de Vietnam, https://en.baochinhphu.vn/names-and-administrative-centers-of-34-provinces-and-centrally-run-cities-specified-111250415094350491.htm ; Ministerio de Finanzas de Vietnam, https://ioc.mof.gov.vn/congkhai/tra-cuu/don-vi-hanh-chinh?lang=en ; Journal officiel de la République algérienne, https://www.joradp.dz/FTP/JO-FRANCAIS/2026/F2026058.pdf .
