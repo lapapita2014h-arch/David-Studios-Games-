@@ -147,6 +147,10 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => Boolean(window.HistoryEconomyAdapter));
     assert.equal(typeof window.HistoryEconomyAdapter.investCampaignInfrastructure, "function");
     assert.equal(typeof window.HistoryEconomyAdapter.proposeCampaignDiplomacy, "function");
+    assert.equal(typeof window.HistoryEconomyAdapter.calculateCampaignPeriod, "function");
+    assert.equal(typeof window.HistoryEconomyAdapter.calculateCampaignFood, "function");
+    assert.equal(typeof window.HistoryEconomyAdapter.calculateCampaignPopulation, "function");
+    assert.equal(typeof window.HistoryEconomyAdapter.calculateCampaignStability, "function");
 
     await page.locator("#menuOpen").click();
     const drawerText = await page.locator("#mainDrawer").innerText();
