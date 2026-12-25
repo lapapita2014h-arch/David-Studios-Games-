@@ -107,7 +107,7 @@ test("inicia con 56 países jugables y catálogos administrativos sin duplicados
   assert.equal(new Set(countries).size, 56);
   assert.equal(admin.countries.length, 74);
   assert.equal(divisions.length, 1742);
-  assert.equal(admin.catalog.Argelia?.length || admin.catalog["Argelia"].length, 69);
+  assert.equal(admin.catalog["Argelia"].length, 69);
   assert.equal(admin.catalog.Vietnam.length, 34);
   assert.ok(admin.catalog.Kenia.length >= 47);
   assert.ok(admin.catalog.Ecuador.some((unit) => unit.name === "Azuay"));
