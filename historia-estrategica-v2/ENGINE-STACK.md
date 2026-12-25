@@ -82,6 +82,14 @@ La IA debe ser real y verificable. El asesor local actual es una ayuda heurísti
 6. **Transparencia:** la interfaz informa si está conectado un proveedor externo, cuál responde y cuándo se utiliza el modo local.
 7. **Fallos seguros:** si el proveedor no responde, el juego conserva la campaña y comunica el fallo; no finge una respuesta de IA externa.
 
+### IA diplomática autónoma del simulador
+
+- Los países no jugables con perfil diplomático pueden iniciar propuestas de cooperación económica durante la resolución del turno.
+- La selección del socio considera las relaciones en ambos sentidos; la aceptación depende de la relación bilateral, la estabilidad y el tesoro del destinatario.
+- Si se acepta, ambos gobiernos aportan 3 unidades, aumentan sus reservas alimentarias y mejoran sus relaciones; si se rechaza, el proponente asume un coste de 2 unidades y las relaciones se deterioran.
+- La iniciativa y su resultado se registran en el historial diplomático de ambos países y aparecen en el informe del turno.
+- Esto es lógica autónoma determinista del simulador, no un LLM ni un servicio externo conectado.
+
 ## 5. Datos históricos y trazabilidad
 
 Cada conjunto geográfico o histórico debe incluir procedencia, fecha de referencia, cobertura, nivel de certeza y licencia. Las fronteras de una era se seleccionan por periodo de vigencia. Los casos disputados se representan con una convención explícita y no se presentan como consenso universal. Los escenarios alternativos —incluidas reclamaciones territoriales hipotéticas— se mantienen separados de la cartografía histórica verificada.
@@ -98,7 +106,7 @@ Una función solo pasa a la campaña principal cuando:
 - no convierte datos desconocidos en datos ficticios;
 - sus interacciones principales han sido probadas en navegador real o automatizado.
 
-El flujo de comprobaciones del commit `311a7c3` terminó correctamente: pruebas de simulación y navegador móvil pasaron. El commit posterior `8558a10` añadió `actions/configure-pages@v5`; su comprobación continúa ejecutándose. La publicación de GitHub Pages sigue fallando antes de exponer pasos o registros útiles; no se afirma que exista una nueva versión publicada. Puede requerir habilitar GitHub Pages con origen `GitHub Actions` en la configuración del repositorio. La validación automatizada usa dobles para MapLibre/PixiJS y fixtures de geoBoundaries, por lo que aún no equivale a una prueba visual real de la cartografía.
+El commit `afd6603` terminó correctamente las pruebas de simulación y navegador móvil, incluida la aceptación de un acuerdo diplomático autónomo. En el commit `aa7be25`, las pruebas de simulación ya pasaron con un caso adicional de rechazo diplomático; la comprobación móvil de ese commit sigue en ejecución. La publicación de GitHub Pages continúa fallando y GitHub no está entregando registros descargables del trabajo, por lo que no se puede atribuir una causa confirmada ni afirmar que haya una versión publicada. El usuario ya indicó que seleccionó GitHub Actions como origen de Pages; no se debe pedirle que repita ese ajuste sin nueva evidencia. La validación automatizada usa dobles para MapLibre/PixiJS y fixtures de geoBoundaries, por lo que aún no equivale a una prueba visual real de la cartografía.
 
 ## 7. Estado conocido de los componentes
 
@@ -112,7 +120,7 @@ El flujo de comprobaciones del commit `311a7c3` terminó correctamente: pruebas 
 | Asesor local | Demostración heurística; no es un LLM conectado |
 | IA externa y especialistas | Arquitectura definida; proveedor y servidor aún no conectados |
 | Fronteras específicas de las seis eras | Pendientes de integrar y verificar por periodo |
-| Economía, diplomacia y resolución de turnos | Prototipo existente; no equivale todavía a una simulación histórica completa |
+| Economía, diplomacia y resolución de turnos | Prototipo existente; la diplomacia NPC ya tiene propuestas aceptadas/rechazadas con costes, cambios bilaterales e historial; no equivale todavía a una simulación histórica completa |
 
 ## 8. Orden de implementación
 
