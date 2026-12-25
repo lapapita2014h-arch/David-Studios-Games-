@@ -402,3 +402,30 @@ test("los tres conjuntos de reglas de campaña cambian la simulación", () => {
   assert.ok(outcomes[0].population > outcomes[1].population);
   assert.ok(outcomes[1].population > outcomes[2].population);
 });
+
+
+test("las acciones económicas y diplomáticas no gastan tesoro cuando ya no pueden mejorar", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  const player = state.countries.find((country) => country.name === "Ecuador");
+  const target = state.countries.find((country) => country.name === "Colombia");
+  player.industry = 100;
+  player.stability = 100;
+  player.treasury = 100;
+  player.relations.Colombia = 100;
+  target.relations.Ecuador = 100;
+  game.document.getElementById("dipTarget").value = "Colombia";
+
+  const moneyBefore = player.treasury;
+  game.document.getElementById("reform").onclick();
+  game.document.getElementById("stability").onclick();
+  game.document.getElementById("invest").onclick();
+  game.document.getElementById("diplomacyAction").onclick();
+  assert.equal(player.treasury, moneyBefore);
+
+  for (const order of ["invertir industria", "aumentar estabilidad", "mejorar relaciones diplomáticas con Colombia"]) {
+    game.document.getElementById("order").value = order;
+    game.document.getElementById("issue").onclick();
+  }
+  assert.equal(player.treasury, moneyBefore);
+});
