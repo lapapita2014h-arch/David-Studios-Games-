@@ -484,11 +484,12 @@ async function initPixiOverlay(){
 function chooseMapCountry(properties){
  const name=properties?.strategicName||properties?.shapeName||properties?.shapeGroup;
  if(!name)return;
+ const territory=properties?.territoryName||name;
  const sourceYear=properties?.sourceYear||"año no indicado";
  const sourceLicense=properties?.sourceLicense||"licencia no indicada";
  const chosen=country(name);
- if(chosen){state.selected=chosen.name;render();updateSelectedCountryLayer();$("mapNote").textContent="Territorio seleccionado: "+name+". Límite ADM0 de referencia: "+sourceYear+". Licencia del dato: "+sourceLicense+". Fuente: geoBoundaries gbOpen."}
- else {$("orderResult").textContent="Este territorio ("+name+") aún no está incluido en la simulación de esta versión."; $("mapNote").textContent="Territorio: "+name+". Límite ADM0 de referencia: "+sourceYear+". Licencia del dato: "+sourceLicense+". Fuente: geoBoundaries gbOpen."}
+ if(chosen){state.selected=chosen.name;render();updateSelectedCountryLayer();$("mapNote").textContent="Territorio: "+territory+" · entidad política: "+name+". Geometría base: "+sourceYear+". Fuente: historical-basemaps con correcciones de época. Licencia: "+sourceLicense+"."}
+ else {$("orderResult").textContent="El territorio "+territory+" (entidad: "+name+") aún no está incluido como país jugable en esta versión."; $("mapNote").textContent="Territorio: "+territory+" · entidad política: "+name+". Geometría base: "+sourceYear+". Fuente: historical-basemaps con correcciones de época. Licencia: "+sourceLicense+"."}
 }
 const HISTORICAL_MAP_URL="https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1938.geojson";
 const HISTORICAL_MAP_LICENSE="GNU GPL-3.0 · historical-basemaps, André Ourednik y colaboradores";
