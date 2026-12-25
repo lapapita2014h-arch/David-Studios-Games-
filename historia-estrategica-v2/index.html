@@ -395,12 +395,14 @@ document.addEventListener("click",e=>{let provinceButton=e.target.closest("[data
 $("worldmap").addEventListener("click",e=>{let el=e.target.closest("[data-country]");if(el){const chosen=country(el.dataset.country);if(chosen){state.selected=chosen.name;render()}else{$("orderResult").textContent="Este país aún no está incluido en la simulación de esta versión."}}});
 function advanceCalendar(){const step=state.turnLength==="month"?1:state.turnLength==="quarter"?3:12;state.month+=step;while(state.month>12){state.month-=12;state.year++}state.turn++}
 function recordDiplomaticEvent(c,target,action,delta){if(!Array.isArray(c.diplomaticHistory))c.diplomaticHistory=[];c.diplomaticHistory.push({turn:state.turn,target,action,delta});c.diplomaticHistory=c.diplomaticHistory.slice(-30)}
-function resolveNpcDiplomacy(c){
- if(c.treasury<8||c.stability<30)return null;
- const candidates=state.countries.filter(x=>x!==c&&!x.overlord&&x.name!==c.overlord);
+function resolveNpcDiplomacy(c,participants){
+ participants=participants||new Set();
+ if(c.name===state.player||participants.has(c.name)||c.treasury<8||c.stability<30)return null;
+ const candidates=state.countries.filter(x=>x!==c&&!x.overlord&&x.name!==c.overlord&&x.name!==state.player&&!participants.has(x.name));
  const eligible=candidates.filter(x=>!x.overlord&&x.stability>=20).map(x=>{const own=Number(c.relations[x.name]||0),reciprocal=Number(x.relations[c.name]||0),score=own*.55+reciprocal*.45;return {country:x,own,reciprocal,score}}).filter(x=>x.score>=-35&&x.score<90).sort((a,b)=>b.score-a.score);
  const choice=eligible[0];if(!choice)return null;
- const target=choice.country,accepted=choice.score>=-8&&target.stability>=40&&target.treasury>=5;
+ const target=choice.country;participants.add(c.name);participants.add(target.name);
+ const accepted=choice.score>=-8&&target.stability>=40&&target.treasury>=5;
  if(accepted){
   c.treasury=Number((c.treasury-3).toFixed(2));target.treasury=Number((target.treasury-3).toFixed(2));
   c.food=Math.min(100,c.food+2);target.food=Math.min(100,target.food+2);
@@ -422,7 +424,7 @@ function resolveNpcDiplomacy(c){
  rememberAI(c,message);if(target.name!==state.player)rememberAI(target,message);
  return {accepted:false,target:target.name,message};
 }
-function resolveTurn(){const beforeYear=state.year,beforeMonth=state.month;advanceCalendar();const report=[],phase=[];
+function resolveTurn(){const beforeYear=state.year,beforeMonth=state.month;const npcDiplomacyParticipants=new Set();advanceCalendar();const report=[],phase=[];
 const months=state.turnLength==="month"?1:state.turnLength==="quarter"?3:12;
 const difficultyRules={"very-easy":{income:1.4,foodUse:.75,growth:1.25,stabilityPenalty:.65},easy:{income:1.15,foodUse:.9,growth:1.1,stabilityPenalty:.85},normal:{income:1,foodUse:1,growth:1,stabilityPenalty:1},hard:{income:.9,foodUse:1.12,growth:.85,stabilityPenalty:1.25},impossible:{income:.72,foodUse:1.3,growth:.65,stabilityPenalty:1.7}};
 const rules=difficultyRules[state.difficulty]||difficultyRules.normal;
@@ -435,7 +437,7 @@ if(c.food<18){const penalty=Math.max(1,Math.ceil(months/3));c.stability=Math.max
 if(c.treasury<0)c.stability=Math.max(0,c.stability-1);
 if(c.overlord){if(c.subjectType==="puppet"){c.stability=Math.max(0,c.stability-1);c.relations[c.overlord]=Math.min(100,(c.relations[c.overlord]||0)+1)}else if(c.subjectType==="satellite"){c.relations[c.overlord]=Math.min(100,(c.relations[c.overlord]||0)+1)}}else if(!isPlayer&&c.ai==="expansivo"&&c.treasury>=12&&c.industry<100){c.treasury-=Math.min(12,Math.round(months/2)+3);c.industry=Math.min(100,c.industry+1);aiMoves++;const action="Amplió su capacidad productiva (+1).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);report.push(c.name+" amplió su capacidad productiva.");}
 else if(!isPlayer&&c.ai==="comercial"&&c.treasury>=5){c.treasury-=2;c.food=Math.min(100,c.food+2);aiMoves++;const action="Reforzó las reservas alimentarias (+2).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}
-else if(!isPlayer&&c.ai==="diplomático"){const decision=resolveNpcDiplomacy(c);if(decision){aiMoves++;aiDecisions.push(c.name+": "+decision.message);report.push(decision.message);}}
+else if(!isPlayer&&c.ai==="diplomático"){const decision=resolveNpcDiplomacy(c,npcDiplomacyParticipants);if(decision){aiMoves++;aiDecisions.push(c.name+": "+decision.message);report.push(decision.message);}}
 else if(!isPlayer&&c.ai==="prudente"&&c.stability<75&&c.treasury>=4){c.treasury-=3;c.stability=Math.min(100,c.stability+1);aiMoves++;const action="Reforzó la estabilidad interna (+1).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}
 else if(!isPlayer&&c.ai==="equilibrado"){if(c.food<35&&c.treasury>=4){c.treasury-=4;c.food=Math.min(100,c.food+5);aiMoves++;const action="Priorizó la seguridad alimentaria (+5).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}else if(c.stability<65&&c.treasury>=5){c.treasury-=5;c.stability=Math.min(100,c.stability+2);aiMoves++;const action="Priorizó la estabilidad interna (+2).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}else if(c.industry<100&&c.treasury>=10){c.treasury-=10;c.industry=Math.min(100,c.industry+1);aiMoves++;const action="Priorizó el desarrollo industrial (+1).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}}
 if(c.name===state.player)report.push("Tu gobierno: ingresos +"+income+", alimentos "+c.food+"/100, estabilidad "+c.stability+"%.");
