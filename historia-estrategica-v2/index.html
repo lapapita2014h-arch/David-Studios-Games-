@@ -28,10 +28,28 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 .drawer-content p{margin:5px;color:#a9b5b7;font-size:12px}
 .drawer-note{font-size:11px;color:#9eadaf;margin-top:18px;line-height:1.5}
 
+
+/* Identidad visual y configuración de campaña */
+.studio-mark{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:10px;color:#d8b56d;white-space:nowrap}
+.studio-mark svg{width:35px;height:35px;filter:drop-shadow(0 2px 4px #0008)}
+.studio-mark strong{font:12px Georgia,serif;letter-spacing:.12em}
+.setup-shade{position:fixed;inset:0;z-index:30;background:#071017df;display:none;align-items:center;justify-content:center;padding:16px}
+.setup-shade.open{display:flex}
+.setup-modal{width:min(620px,100%);max-height:90dvh;overflow:auto;background:#172832;border:1px solid #9b8050;border-radius:12px;padding:20px;box-shadow:0 20px 70px #000b}
+.setup-modal h2{font:24px Georgia,serif;color:#d8b56d;margin:0 0 6px}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.setup-field{display:grid;gap:6px}.setup-field label{color:#b9c5c5;font-size:12px}
+.setup-field select,.setup-field input{width:100%;padding:10px;background:#102029;border:1px solid #526a72;border-radius:6px}
+.setup-wide{grid-column:1/-1}
+.setup-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.preset-mode{border:1px solid #36505d;background:#20343e;border-radius:8px;padding:12px;margin:12px 0}
+.preset-mode strong{color:#e8d2a2}
+@media(max-width:600px){.studio-mark strong{display:none}.setup-grid{grid-template-columns:1fr}.setup-wide{grid-column:auto}.brand{font-size:18px}.top{gap:8px}.toolbar{width:100%}.toolbar button{flex:1}}
+
 </style>
 </head>
 <body><div class="shell">
-<header class="top"><div style="display:flex;align-items:center;gap:10px"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menú principal" aria-expanded="false"><span></span><span></span><span></span></button><div><div class="brand">HISTORIA ESTRATÉGICA</div><div class="sub">Un mundo de decisiones · Proyecto original de David Studios</div></div></div><div class="toolbar"><button id="save">Guardar partida</button><button id="load">Cargar partida</button><button class="primary" id="next">Avanzar turno ▶</button></div></header>
+<header class="top"><div style="display:flex;align-items:center;gap:10px"><button class="menu-trigger" id="menuOpen" aria-label="Abrir menú principal" aria-expanded="false"><span></span><span></span><span></span></button><div><div class="brand">HISTORIA ESTRATÉGICA</div><div class="sub">Un mundo de decisiones · Proyecto original</div></div></div><div class="studio-mark" aria-label="David Studios"><svg viewBox="0 0 48 48" role="img" aria-label="Emblema original David Studios"><path d="M24 3 42 10v13c0 11-7 18-18 22C13 41 6 34 6 23V10z" fill="#253d46" stroke="#d8b56d" stroke-width="1.8"/><circle cx="24" cy="22" r="11" fill="none" stroke="#d8b56d" stroke-width="1.4"/><path d="M24 8v28M10 22h28M16 14l16 16M32 14 16 30" stroke="#d8b56d" stroke-width="1" opacity=".8"/><path d="m24 13 3 9-3 9-3-9z" fill="#d8b56d"/></svg><strong>DAVID STUDIOS</strong></div><div class="toolbar"><button id="save">Guardar partida</button><button id="load">Cargar partida</button><button class="primary" id="next">Avanzar turno ▶</button></div></header>
 
 <div class="menu-shade" id="menuShade"></div>
 <aside class="main-drawer" id="mainDrawer" aria-label="Menú principal">
@@ -50,6 +68,20 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
  </div></div>
  <div class="drawer-note">Interfaz original de Historia Estratégica. No afiliada a Pax Historia. Las funciones en línea se habilitarán cuando exista un servicio comunitario real.</div>
 </aside>
+
+<div class="setup-shade" id="setupShade" role="dialog" aria-modal="true" aria-labelledby="setupTitle"><div class="setup-modal">
+ <h2 id="setupTitle">Preparar campaña</h2><p class="muted" id="setupDescription">Configura tu partida antes de entrar al mundo.</p>
+ <div class="preset-mode"><strong>Modo de juego · Gran estrategia</strong><p class="muted">Controla un país, emite órdenes, gestiona asuntos internos, negocia con otros gobiernos y avanza el tiempo. Los demás países actuarán según sus prioridades.</p></div>
+ <div class="setup-grid">
+  <div class="setup-field"><label for="setupCountry">País que vas a dirigir</label><select id="setupCountry"></select></div>
+  <div class="setup-field"><label for="setupDifficulty">Dificultad</label><select id="setupDifficulty"><option value="relajada">Relajada</option><option value="normal" selected>Normal</option><option value="exigente">Exigente</option></select></div>
+  <div class="setup-field"><label for="setupDate">Fecha de inicio</label><input id="setupDate" type="number" min="1800" max="2026" value="1836"></div>
+  <div class="setup-field"><label for="setupTurn">Duración de turno</label><select id="setupTurn"><option value="month">Un mes</option><option value="quarter">Tres meses</option><option value="year">Un año</option></select></div>
+  <div class="setup-field setup-wide"><label for="setupRules">Reglas de simulación</label><select id="setupRules"><option value="historical">Historia dinámica: los acontecimientos pueden cambiar</option><option value="sandbox">Sandbox: libertad para cambiar el rumbo</option><option value="strict">Histórico guiado: contexto y límites de época</option></select></div>
+ </div>
+ <p class="sub" id="mapCoverageNotice">Aviso: la cartografía histórica detallada de esta fecha aún debe incorporarse. No se iniciará usando fronteras modernas como sustituto.</p>
+ <div class="setup-actions"><button id="setupCancel">Cancelar</button><button class="primary" id="setupStart">Iniciar campaña</button></div>
+</div></div>
 <div class="stats" id="stats"></div>
 <div class="layout">
 <aside class="panel"><h2>Cuartel general</h2><div class="sub" id="date">Campaña: 1836 · Enero</div><div class="nav" id="nav">
@@ -121,8 +153,15 @@ $("invest").onclick=()=>{let p=country(state.player);if(p.treasury>=15){p.treasu
 $("diplomacyAction").onclick=()=>{let p=country(state.player),n=$("dipTarget").value;p.treasury-=Math.min(5,p.treasury);p.relations[n]=(p.relations[n]||0)+8;log("Se envía una propuesta diplomática a "+n+".")};
 $("issue").onclick=()=>{let v=$("order").value.trim().toLowerCase();if(!v){$("orderResult").textContent="Escribe una orden primero.";return}let p=country(state.player);let action=v.includes("industr")||v.includes("infraestructura")?"economy":v.includes("diplom")||v.includes("acuerdo")?"diplomacy":v.includes("estabilidad")?"stability":"unknown";$("orderResult").textContent=action==="economy"?"Orden reconocida: propuesta económica. Usa el panel Economía para confirmar una inversión.":action==="diplomacy"?"Orden reconocida: propuesta diplomática. Selecciona un país en Diplomacia.":action==="stability"?"Orden reconocida: política de estabilidad. Usa País y gobierno para ejecutarla.":"No se reconoce todavía. Prueba una orden sobre industria, diplomacia o estabilidad.";};
 $("save").onclick=()=>{localStorage.setItem("historia-estrategica-save",JSON.stringify(state));alert("Partida guardada en este navegador.")};$("load").onclick=()=>{let s=localStorage.getItem("historia-estrategica-save");if(s){state=JSON.parse(s);render();alert("Partida cargada.")}else alert("No hay una partida guardada.")};
-$("scenarioList").innerHTML=["1836 · América y el mundo","1914 · Un mundo en tensión","1936 · Crisis internacional","1945 · Reconstrucción","1991 · Nuevo orden mundial","2026 · Mundo contemporáneo"].map((s,i)=>'<div class="tile"><strong>'+s+'</strong><p class="muted">Escenario de campaña en desarrollo.</p><button data-scenario="'+i+'">Seleccionar</button></div>').join("");
-document.addEventListener("click",e=>{let s=e.target.closest("[data-scenario]");if(s){let names=["1836 · América y el mundo","1914 · Un mundo en tensión","1936 · Crisis internacional","1945 · Reconstrucción","1991 · Nuevo orden mundial","2026 · Mundo contemporáneo"];state.scenario=names[+s.dataset.scenario];state.year=[1836,1914,1936,1945,1991,2026][+s.dataset.scenario];state.month=1;state.turn=1;log("Se seleccionó la campaña "+state.scenario+".")}});
+$("scenarioList").innerHTML=[["1836 · América y el mundo",1836],["1914 · Un mundo en tensión",1914],["1936 · Crisis internacional",1936],["1945 · Reconstrucción",1945],["1991 · Nuevo orden mundial",1991],["2026 · Mundo contemporáneo",2026]].map((x,i)=>'<div class="tile"><strong>'+x[0]+'</strong><p class="muted">Campaña histórica · configuración de país y reglas</p><button data-scenario="'+i+'">Configurar campaña</button></div>').join("");
+let pendingScenario={name:"1836 · América y el mundo",year:1836};
+function openCampaignSetup(name,year){pendingScenario={name,year};$("setupTitle").textContent=name;$("setupDate").value=year;$("setupDescription").textContent="Elige tu país y las reglas de esta campaña.";$("setupCountry").innerHTML=state.countries.map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join("");$("setupCountry").value=state.player;$("mapCoverageNotice").textContent=year>=1886&&year<=2017?"Cobertura cartográfica histórica disponible para investigación en parte de este periodo; falta integrar y verificar los polígonos y territorios de esta campaña.":"Esta fecha necesita una fuente cartográfica histórica específica; no se sustituirá por fronteras actuales.";$("setupShade").classList.add("open")}
+document.addEventListener("click",e=>{let s=e.target.closest("[data-scenario]");if(s){const data=[["1836 · América y el mundo",1836],["1914 · Un mundo en tensión",1914],["1936 · Crisis internacional",1936],["1945 · Reconstrucción",1945],["1991 · Nuevo orden mundial",1991],["2026 · Mundo contemporáneo",2026]][+s.dataset.scenario];openCampaignSetup(data[0],data[1])}});
+$("setupCancel").onclick=()=>$("setupShade").classList.remove("open");$("setupShade").addEventListener("click",e=>{if(e.target===$("setupShade"))$("setupShade").classList.remove("open")});
+$("setupStart").onclick=()=>{const y=Number($("setupDate").value);if(!Number.isInteger(y)||y<1800||y>2026){alert("Introduce un año entre 1800 y 2026.");return}const chosen=$("setupCountry").value;state.player=chosen;state.selected=chosen;state.year=y;state.month=1;state.turn=1;state.scenario=pendingScenario.name+" · "+y;state.difficulty=$("setupDifficulty").value;state.turnLength=$("setupTurn").value;state.rules=$("setupRules").value;state.events.unshift("Campaña iniciada: "+state.scenario+". Gobierno jugador: "+chosen+". Dificultad: "+state.difficulty+".");$("setupShade").classList.remove("open");render()};
+
+/* Configuración de campaña desde presets */
+
 let zoom=1;$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};$("zoomOut").onclick=()=>{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};
 $("layer").onchange=e=>{document.querySelectorAll(".land").forEach(el=>{el.style.fill=e.target.value==="terrain"?"#6d7761":e.target.value==="resources"?"#82734e":""})};
 render();
@@ -143,4 +182,5 @@ render();
  document.querySelectorAll('[data-community]').forEach(b=>b.addEventListener('click',()=>{const names={maps:'Comunidad de mapas',scenarios:'Comunidad de escenarios',discussion:'Debates y estrategias'};document.getElementById('communityPanel').textContent=names[b.dataset.community]+': sección visual creada. Las publicaciones compartidas y la conexión entre jugadores aún no están implementadas.'}));
  refreshSaves();
 })();
+
 </script></body></html>
