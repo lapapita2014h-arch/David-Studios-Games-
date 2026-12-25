@@ -308,6 +308,34 @@ $("loadGlobalAdmin").addEventListener("click",async()=>{const b=$("loadGlobalAdm
 document.addEventListener("click",e=>{let provinceButton=e.target.closest("[data-province]");if(provinceButton){selectedProvince=provinceButton.dataset.province;render()}let b=e.target.closest("[data-pick]");if(b){state.selected=b.dataset.pick;render()}let t=e.target.closest("[data-tab]");if(t){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===t));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="tab-"+t.dataset.tab))}let tech=e.target.closest("[data-tech]");if(tech){let p=country(state.player);if(p.tech>=10){alert("La tecnología ya alcanzó el nivel máximo de este prototipo (10).")}else if(p.treasury>=10){p.treasury-=10;p.tech=Math.min(10,p.tech+1);log("Se financia investigación en "+["administración","agricultura","industria","infraestructura"][+tech.dataset.tech]+". Nivel tecnológico general: "+p.tech+".")}else alert("Fondos insuficientes.")}});
 $("worldmap").addEventListener("click",e=>{let el=e.target.closest("[data-country]");if(el){const chosen=country(el.dataset.country);if(chosen){state.selected=chosen.name;render()}else{$("orderResult").textContent="Este país aún no está incluido en la simulación de esta versión."}}});
 function advanceCalendar(){const step=state.turnLength==="month"?1:state.turnLength==="quarter"?3:12;state.month+=step;while(state.month>12){state.month-=12;state.year++}state.turn++}
+function recordDiplomaticEvent(c,target,action,delta){if(!Array.isArray(c.diplomaticHistory))c.diplomaticHistory=[];c.diplomaticHistory.push({turn:state.turn,target,action,delta});c.diplomaticHistory=c.diplomaticHistory.slice(-30)}
+function resolveNpcDiplomacy(c){
+ if(c.treasury<8||c.stability<30)return null;
+ const candidates=state.countries.filter(x=>x!==c&&!x.overlord&&!x.overlord===false&&x.name!==c.overlord);
+ const eligible=candidates.filter(x=>!x.overlord&&x.stability>=20).map(x=>{const own=Number(c.relations[x.name]||0),reciprocal=Number(x.relations[c.name]||0),score=own*.55+reciprocal*.45;return {country:x,own,reciprocal,score}}).filter(x=>x.score>=-35&&x.score<90).sort((a,b)=>b.score-a.score);
+ const choice=eligible[0];if(!choice)return null;
+ const target=choice.country,accepted=choice.score>=-8&&target.stability>=40&&target.treasury>=5;
+ if(accepted){
+  c.treasury=Number((c.treasury-3).toFixed(2));target.treasury=Number((target.treasury-3).toFixed(2));
+  c.food=Math.min(100,c.food+2);target.food=Math.min(100,target.food+2);
+  const oldOwn=Number(c.relations[target.name]||0),oldTarget=Number(target.relations[c.name]||0);
+  c.relations[target.name]=Math.min(100,oldOwn+5);target.relations[c.name]=Math.min(100,oldTarget+5);
+  const ownDelta=c.relations[target.name]-oldOwn,targetDelta=target.relations[c.name]-oldTarget;
+  const action="Acuerdo de cooperación económica aceptado";
+  recordDiplomaticEvent(c,target.name,action,ownDelta);recordDiplomaticEvent(target,c.name,action,targetDelta);
+  const message=c.name+" y "+target.name+" aceptaron cooperación económica: cada gobierno aportó 3 unidades y reforzó sus reservas alimentarias.";
+  rememberAI(c,message);if(target.name!==state.player)rememberAI(target,message);
+  return {accepted:true,target:target.name,message};
+ }
+ c.treasury=Number((c.treasury-2).toFixed(2));
+ const oldOwn=Number(c.relations[target.name]||0),oldTarget=Number(target.relations[c.name]||0);
+ c.relations[target.name]=Math.max(-100,oldOwn-2);target.relations[c.name]=Math.max(-100,oldTarget-2);
+ recordDiplomaticEvent(c,target.name,"Propuesta de cooperación rechazada",c.relations[target.name]-oldOwn);
+ recordDiplomaticEvent(target,c.name,"Rechazó una propuesta de cooperación",target.relations[c.name]-oldTarget);
+ const message=target.name+" rechazó la propuesta de cooperación de "+c.name+". El acercamiento perdió 2 puntos de relación bilateral.";
+ rememberAI(c,message);if(target.name!==state.player)rememberAI(target,message);
+ return {accepted:false,target:target.name,message};
+}
 function resolveTurn(){const beforeYear=state.year,beforeMonth=state.month;advanceCalendar();const report=[],phase=[];
 const months=state.turnLength==="month"?1:state.turnLength==="quarter"?3:12;
 const difficultyRules={"very-easy":{income:1.4,foodUse:.75,growth:1.25,stabilityPenalty:.65},easy:{income:1.15,foodUse:.9,growth:1.1,stabilityPenalty:.85},normal:{income:1,foodUse:1,growth:1,stabilityPenalty:1},hard:{income:.9,foodUse:1.12,growth:.85,stabilityPenalty:1.25},impossible:{income:.72,foodUse:1.3,growth:.65,stabilityPenalty:1.7}};
@@ -321,7 +349,7 @@ if(c.food<18){const penalty=Math.max(1,Math.ceil(months/3));c.stability=Math.max
 if(c.treasury<0)c.stability=Math.max(0,c.stability-1);
 if(c.overlord){if(c.subjectType==="puppet"){c.stability=Math.max(0,c.stability-1);c.relations[c.overlord]=Math.min(100,(c.relations[c.overlord]||0)+1)}else if(c.subjectType==="satellite"){c.relations[c.overlord]=Math.min(100,(c.relations[c.overlord]||0)+1)}}else if(!isPlayer&&c.ai==="expansivo"&&c.treasury>=12&&c.industry<100){c.treasury-=Math.min(12,Math.round(months/2)+3);c.industry=Math.min(100,c.industry+1);aiMoves++;const action="Amplió su capacidad productiva (+1).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);report.push(c.name+" amplió su capacidad productiva.");}
 else if(!isPlayer&&c.ai==="comercial"&&c.treasury>=5){c.treasury-=2;c.food=Math.min(100,c.food+2);aiMoves++;const action="Reforzó las reservas alimentarias (+2).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}
-else if(!isPlayer&&c.ai==="diplomático"){const other=state.countries.filter(x=>x.name!==c.name).sort((a,b)=>(c.relations[a.name]||0)-(c.relations[b.name]||0))[0];if(other){c.relations[other.name]=Math.min(100,(c.relations[other.name]||0)+1);other.relations[c.name]=Math.min(100,(other.relations[c.name]||0)+1);aiMoves++;const action="Mejoró sus relaciones con "+other.name+".";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}}
+else if(!isPlayer&&c.ai==="diplomático"){const decision=resolveNpcDiplomacy(c);if(decision){aiMoves++;aiDecisions.push(c.name+": "+decision.message);report.push(decision.message);}}
 else if(!isPlayer&&c.ai==="prudente"&&c.stability<75&&c.treasury>=4){c.treasury-=3;c.stability=Math.min(100,c.stability+1);aiMoves++;const action="Reforzó la estabilidad interna (+1).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}
 else if(!isPlayer&&c.ai==="equilibrado"){if(c.food<35&&c.treasury>=4){c.treasury-=4;c.food=Math.min(100,c.food+5);aiMoves++;const action="Priorizó la seguridad alimentaria (+5).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}else if(c.stability<65&&c.treasury>=5){c.treasury-=5;c.stability=Math.min(100,c.stability+2);aiMoves++;const action="Priorizó la estabilidad interna (+2).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}else if(c.industry<100&&c.treasury>=10){c.treasury-=10;c.industry=Math.min(100,c.industry+1);aiMoves++;const action="Priorizó el desarrollo industrial (+1).";rememberAI(c,action);aiDecisions.push(c.name+": "+action);}}
 if(c.name===state.player)report.push("Tu gobierno: ingresos +"+income+", alimentos "+c.food+"/100, estabilidad "+c.stability+"%.");
