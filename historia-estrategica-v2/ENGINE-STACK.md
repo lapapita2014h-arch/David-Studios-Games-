@@ -1,56 +1,131 @@
-# Historia Estratégica — arquitectura de motores
+# Historia Estratégica — contrato consolidado del proyecto
 
-## Objetivo
+Este documento reúne las decisiones de producto, simulación, cartografía, motores e IA. Es la referencia de implementación para evitar que las próximas actualizaciones se contradigan o presenten prototipos como funciones terminadas.
 
-Separar cartografía, representación gráfica, simulación histórica e inteligencia artificial. El prototipo HTML existente se conserva mientras cada subsistema se prueba de forma aislada.
+## 1. Principios no negociables
 
-## Motores elegidos
+- Priorizar exactitud histórica y geográfica sobre cantidad de funciones.
+- No inventar fronteras, provincias, recursos, cifras, acontecimientos ni resultados para rellenar vacíos.
+- Diferenciar claramente datos verificados, estimaciones, escenarios alternativos y contenido todavía no disponible.
+- Mantener la campaña jugable y sus partidas guardadas durante las sustituciones de componentes.
+- No declarar una integración terminada hasta que pase pruebas automatizadas y una comprobación real en navegador.
+- No exponer claves, tokens ni credenciales en el cliente o en el repositorio.
 
-### 1. MapLibre GL JS — cartografía
+## 2. Experiencia de campaña
 
-- Renderizado de mapas en navegador mediante WebGL.
-- Cámara, zoom, desplazamiento, capas, selección y eventos geográficos.
-- El mapa base y las fronteras administrativas son fuentes distintas: no confundir teselas de demostración con límites políticos oficiales.
-- Los límites nacionales/provinciales se cargarán como GeoJSON verificado; cada registro debe incluir fuente, fecha, nivel administrativo y licencia.
-- Las fronteras modernas no se reutilizarán como si fueran históricas. Cada escenario temporal necesitará sus propios datos y fechas de vigencia.
+### Eras de inicio
 
-### 2. PixiJS — gráficos 2D
+Se conservan seis fechas históricas principales: **1836, 1914, 1936, 1945, 1991 y 2026**. Cada era debe cargar entidades, fronteras y condiciones políticas válidas para su propio periodo. No se debe aplicar el mapa político actual a una campaña antigua como si fuera histórico.
 
-- Capa GPU para símbolos, marcadores, etiquetas, selección territorial, rutas, efectos y elementos animados.
-- Se mantiene separada del mapa para que los efectos visuales no alteren los datos geográficos.
-- La primera prueba de integración está en `engine-lab.html`; todavía no sustituye el mapa de la campaña principal.
+### Dificultades
 
-### 3. Godot 4.8 — opción de evolución
+1. **Muy fácil:** ayudas amplias y resultados generalmente favorables.
+2. **Fácil:** más incertidumbre y posibilidad de errores.
+3. **Normal:** simulación equilibrada.
+4. **Difícil:** órdenes precisas, economía y logística exigentes.
+5. **Imposible:** reglas estrictas, realismo alto y consecuencias sistémicas.
 
-- Evaluar para una futura aplicación independiente y escenas más complejas.
-- No migrar el prototipo actual hasta tener un vertical slice funcional y medido.
-- La exportación web de Godot 4 usa WebAssembly/WebGL 2 y tiene restricciones; por eso no se adopta como reemplazo inmediato de la versión web.
+La dificultad debe cambiar reglas medibles del simulador, no limitarse a cambiar una etiqueta o texto.
 
-## Arquitectura de IA
+### Configuración y ciclo de turno
 
-La IA del juego debe ser real y verificable, no respuestas simuladas presentadas como conexión activa.
+La configuración de campaña contempla país, fecha, dificultad, duración del turno y reglas. El ciclo previsto es: órdenes del jugador → análisis de contexto → validación → resolución determinista → informe de consecuencias → guardado. Las órdenes en lenguaje natural no se consideran ejecutadas hasta que el motor las haya validado y aplicado.
 
-1. **Adaptador de proveedor:** interfaz única para conectar modelos distintos sin acoplar la simulación a una marca.
-2. **Servidor seguro:** las credenciales y claves nunca se guardan en JavaScript del navegador ni en el repositorio.
-3. **Especialistas:** historia y contexto, diplomacia, economía, sociedad, logística y análisis de órdenes. Los especialistas comparten el mismo estado de campaña y no inventan datos ausentes.
-4. **Salida estructurada:** cada especialista devuelve propuestas con campos definidos, supuestos, fuentes y nivel de confianza.
-5. **Motor determinista:** el simulador valida las propuestas, aplica reglas, calcula consecuencias y conserva el registro de cambios. La IA no modifica directamente el estado.
-6. **Transparencia:** mostrar si el modelo está conectado, qué proveedor responde y cuándo se usa un modo local limitado.
+### Entidades políticas
 
-Hasta que exista un servidor y un proveedor configurados, el asesor local seguirá identificado como prototipo; no se anunciará como IA externa conectada.
+El modelo de datos debe distinguir estados soberanos, imperios, colonias, protectorados, mandatos, territorios disputados y entidades parcialmente reconocidas. No reducir todas las relaciones políticas a una lista de países soberanos modernos.
 
-## Validación antes de integrar
+### Provincias y datos territoriales
 
-- Pruebas de carga y selección de fronteras.
-- Pruebas móviles de zoom, gestos y tamaño de pantalla.
-- Pruebas con datos GeoJSON pequeños y grandes.
-- Pruebas de escenarios históricos para evitar aplicar fronteras actuales a fechas pasadas.
-- Pruebas de IA con salidas inválidas, contradicciones, datos faltantes y fallos de red.
-- No publicar como terminada una función que solo exista en el laboratorio.
+- Usar ADM1: provincias, estados y equivalentes; no sumar cantones, municipios o distritos para inflar el número de provincias.
+- Cada división debe conservar país, nombre, geometría, nivel administrativo, fecha de referencia, fuente y licencia.
+- Para selección territorial se mostrarán, cuando existan datos fiables: población, economía, recursos, propietario, control y cambios territoriales.
+- Propiedad jurídica y control efectivo son atributos distintos.
+- Si un dato no existe o no está verificado, mostrarlo como desconocido; nunca inventarlo.
 
-## Referencias oficiales
+### Contexto de campaña
+
+El objetivo de contexto de hasta 2,5 millones de palabras se implementará mediante documentos y fragmentos persistentes, indexados y recuperables por tema, periodo y territorio. No se intentará introducir todo el corpus en una sola petición al modelo. Cada respuesta debe recuperar solo los fragmentos pertinentes y registrar sus fuentes.
+
+## 3. Arquitectura de motores
+
+### MapLibre GL JS — motor cartográfico
+
+- Motor principal previsto para mapa, cámara, zoom, desplazamiento, capas y eventos geográficos.
+- Las teselas de mapa base y las fronteras oficiales son fuentes distintas; no confundir una capa visual de demostración con datos de límites políticos.
+- Las fronteras nacionales y provinciales se cargarán como GeoJSON verificado, con fuente, fecha, nivel y licencia.
+- El laboratorio inicial está en `engine-lab.html`. Es una prueba aislada y todavía no reemplaza el mapa de la campaña principal.
+- El mapa SVG actual con datos ADM0 reales se conserva como respaldo hasta que la integración MapLibre supere pruebas funcionales y de rendimiento.
+
+### PixiJS — capa gráfica 2D
+
+- Capa GPU independiente para símbolos, marcadores, etiquetas, selección territorial, rutas y efectos.
+- Sus coordenadas visuales deben sincronizarse con la cámara cartográfica; no debe alterar ni sustituir geometrías geográficas.
+- El laboratorio inicial también está en `engine-lab.html`; no se anuncia como integrado en la campaña hasta completar esa sincronización y sus pruebas.
+
+### Godot 4.8 — posible evolución
+
+- Evaluarlo para una futura aplicación independiente, escenas más complejas y una experiencia nativa.
+- No migrar el juego web ni duplicar el desarrollo antes de tener un vertical slice funcional, medido y comparado.
+- Mantener el prototipo web mientras se verifica la viabilidad de exportación, rendimiento y mantenimiento.
+
+## 4. Arquitectura de IA del juego
+
+La IA debe ser real y verificable. El asesor local actual es una ayuda heurística de demostración, no un modelo externo conectado y no ejecuta órdenes.
+
+1. **Adaptador de proveedor:** interfaz desacoplada para conectar distintos modelos.
+2. **Servidor seguro:** las claves y credenciales permanecen en el servidor; nunca en JavaScript público.
+3. **Especialistas previstos:** historia y contexto, diplomacia, economía, sociedad, logística y análisis de órdenes. Comparten el mismo estado de campaña y el mismo repositorio de fuentes.
+4. **Salida estructurada:** propuestas con acción, objetivo, requisitos, supuestos, fuentes y confianza.
+5. **Validación determinista:** el simulador valida legalidad, recursos, alcance y coherencia antes de aplicar una propuesta. La IA no escribe directamente en el estado de campaña.
+6. **Transparencia:** la interfaz informa si está conectado un proveedor externo, cuál responde y cuándo se utiliza el modo local.
+7. **Fallos seguros:** si el proveedor no responde, el juego conserva la campaña y comunica el fallo; no finge una respuesta de IA externa.
+
+## 5. Datos históricos y trazabilidad
+
+Cada conjunto geográfico o histórico debe incluir procedencia, fecha de referencia, cobertura, nivel de certeza y licencia. Las fronteras de una era se seleccionan por periodo de vigencia. Los casos disputados se representan con una convención explícita y no se presentan como consenso universal. Los escenarios alternativos —incluidas reclamaciones territoriales hipotéticas— se mantienen separados de la cartografía histórica verificada.
+
+## 6. Pruebas y criterios de aceptación
+
+Una función solo pasa a la campaña principal cuando:
+
+- carga sin errores de consola y sin romper las partidas guardadas;
+- tiene pruebas de selección, navegación y estados vacíos/fallos de red;
+- funciona en móvil y escritorio, sin desbordamiento horizontal;
+- soporta GeoJSON pequeño y grande con tiempos y memoria razonables;
+- distingue periodos históricos y niveles administrativos;
+- no convierte datos desconocidos en datos ficticios;
+- sus interacciones principales han sido probadas en navegador real o automatizado.
+
+El último estado conocido de CI en el historial de trabajo tenía fallos en los flujos de comprobación y publicación. Los registros antiguos no pudieron recuperarse; por tanto, no se considera que la rama esté validada hasta obtener una ejecución nueva satisfactoria.
+
+## 7. Estado conocido de los componentes
+
+| Componente | Estado honesto |
+|---|---|
+| Mapa mundial ADM0 basado en geoBoundaries | Implementado en el prototipo SVG; depende de conexión y no es histórico |
+| Carga de provincias ADM1 | Implementada; cobertura y geometrías dependen de la fuente |
+| Laboratorio MapLibre + PixiJS | Creado; aún aislado y no validado en navegador |
+| Godot 4.8 | Evaluación futura; no integrado |
+| Asesor local | Demostración heurística; no es un LLM conectado |
+| IA externa y especialistas | Arquitectura definida; proveedor y servidor aún no conectados |
+| Fronteras específicas de las seis eras | Pendientes de integrar y verificar por periodo |
+| Economía, diplomacia y resolución de turnos | Prototipo existente; no equivale todavía a una simulación histórica completa |
+
+## 8. Orden de implementación
+
+1. Recuperar CI verde y estabilizar pruebas de navegador.
+2. Integrar MapLibre en una rama controlada, manteniendo un respaldo funcional y verificando selección de países.
+3. Añadir PixiJS como capa sincronizada para marcadores y elementos estratégicos.
+4. Incorporar datos ADM1 y territorios por era con procedencia y fechas.
+5. Completar el modelo político y la resolución de órdenes/turnos.
+6. Construir el servidor seguro y conectar el primer proveedor de IA; después añadir especialistas y recuperación de contexto.
+7. Evaluar Godot solo cuando la versión web tenga una base estable y exista una razón técnica demostrable para migrar.
+
+## 9. Referencias oficiales
 
 - MapLibre GL JS: https://maplibre.org/maplibre-gl-js/docs/
 - PixiJS: https://pixijs.com/8.x/guides/getting-started/quick-start
 - Godot 4 — exportación web: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
 - Godot — política de versiones: https://docs.godotengine.org/en/stable/about/release_policy.html
+- geoBoundaries: https://www.geoboundaries.org/
