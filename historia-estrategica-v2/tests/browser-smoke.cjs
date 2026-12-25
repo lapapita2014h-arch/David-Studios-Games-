@@ -82,6 +82,27 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#date").innerText(), /Turno 2/);
     assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
 
+    const autoSave = await page.evaluate(() => JSON.parse(localStorage.getItem("historia-estrategica-autosave-v1")));
+    assert.equal(autoSave.format, "historia-estrategica-save");
+    assert.equal(autoSave.game.turn, 2);
+
+    await page.reload();
+    await page.locator("#recoverAutoSave").click();
+    assert.match(await page.locator("#date").innerText(), /Turno 2/);
+    assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#exportSave").click();
+    const download = await downloadPromise;
+    const backupBuffer = fs.readFileSync(await download.path());
+    assert.match(backupBuffer.toString("utf8"), /historia-estrategica-save/);
+    await page.locator("#importFile").setInputFiles({
+      name: "campana-respaldo.json",
+      mimeType: "application/json",
+      buffer: backupBuffer
+    });
+    assert.match(await page.locator("#date").innerText(), /Turno 2/);
+
     await page.locator("#save").click();
     const saved = await page.evaluate(() => Boolean(localStorage.getItem("historia-estrategica-slot-guardado-rapido")));
     assert.equal(saved, true);
