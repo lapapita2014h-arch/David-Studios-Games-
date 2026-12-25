@@ -38,6 +38,7 @@ El modelo de datos debe distinguir estados soberanos, imperios, colonias, protec
 ### Provincias y datos territoriales
 
 - Usar ADM1: provincias, estados y equivalentes; no sumar cantones, municipios o distritos para inflar el número de provincias.
+- Inventario actual de la interfaz: **36 países seleccionables para dirigir** y **59 catálogos administrativos ADM1** con alrededor de **1.490 divisiones listadas**. Son plantillas y catálogos de referencia; no significan que todas las divisiones tengan geometría verificada, datos históricos propios o simulación provincial jugable.
 - Cada división debe conservar país, nombre, geometría, nivel administrativo, fecha de referencia, fuente y licencia.
 - Para selección territorial se mostrarán, cuando existan datos fiables: población, economía, recursos, propietario, control y cambios territoriales.
 - Propiedad jurídica y control efectivo son atributos distintos.
