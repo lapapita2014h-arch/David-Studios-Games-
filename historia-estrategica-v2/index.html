@@ -134,6 +134,9 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 <path class="land" data-country="Canadá" d="M100 80 L180 45 270 60 320 110 290 165 220 180 150 155 90 125Z"/>
 <path class="land" data-country="Estados Unidos" d="M125 165 L220 180 290 165 330 205 285 245 190 240 130 215Z"/>
 <path class="land" data-country="México" d="M190 245 L285 250 315 280 280 310 245 295 220 270Z"/>
+<path class="land" data-country="Colombia" d="M350 235 L382 230 400 252 385 275 360 270Z"/>
+<path class="land" data-country="Ecuador" d="M348 270 L363 269 369 286 355 293Z"/>
+<path class="land" data-country="Perú" d="M360 294 L390 282 410 310 400 345 375 350 360 325Z"/>
 <path class="land" data-country="Brasil" d="M390 285 L455 265 510 300 505 375 465 445 425 420 400 355Z"/>
 <path class="land" data-country="Argentina" d="M425 425 L465 445 455 490 430 485 410 450Z"/>
 <path class="land" data-country="Reino Unido" d="M470 120 L490 105 500 130 485 150Z"/>
@@ -148,7 +151,7 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 <path class="land" data-country="Etiopía" d="M595 300 L630 290 650 325 620 350 590 330Z"/>
 <path class="land" data-country="Sudáfrica" d="M570 410 L620 405 640 440 600 465 565 445Z"/>
 <path class="land" data-country="Australia" d="M755 390 L825 380 855 420 820 455 770 445 740 420Z"/>
-</g><g class="maplabel"><text x="185" y="125">Canadá</text><text x="205" y="210">EE. UU.</text><text x="440" y="345">Brasil</text><text x="430" y="465">Argentina</text><text x="515" y="175">Francia</text><text x="700" y="240">China</text><text x="770" y="420">Australia</text></g></svg></div>
+</g><g class="maplabel"><text x="185" y="125">Canadá</text><text x="205" y="210">EE. UU.</text><text x="365" y="246">Colombia</text><text x="338" y="286">Ecuador</text><text x="375" y="324">Perú</text><text x="440" y="345">Brasil</text><text x="430" y="465">Argentina</text><text x="515" y="175">Francia</text><text x="700" y="240">China</text><text x="770" y="420">Australia</text></g></svg></div>
 <div class="notice">Selecciona una región del mapa o un país de la lista para consultar su situación. Este mapa inicial es esquemático; no representa fronteras históricas exactas.</div></section>
 <section class="section" id="tab-country"><div class="panel"><h2>País y gobierno</h2><div id="countryInfo"></div><div class="row"><button id="reform">Impulsar reformas</button><button id="stability">Promover estabilidad</button></div></div></section>
 <section class="section" id="tab-economy"><div class="panel"><h2>Economía nacional</h2><div class="cards" id="economyInfo"></div><div class="notice">Las decisiones económicas consumen presupuesto y pueden cambiar la estabilidad del país.</div><button id="invest">Invertir en infraestructura (−15)</button></div></section>
@@ -204,7 +207,7 @@ $("chronicle").innerHTML=state.events.map(e=>'<p>• '+esc(e)+'</p>').join("");$
 document.querySelectorAll(".land").forEach(el=>el.classList.toggle("selected",el.dataset.country===state.selected));
 }
 document.addEventListener("click",e=>{let b=e.target.closest("[data-pick]");if(b){state.selected=b.dataset.pick;render()}let t=e.target.closest("[data-tab]");if(t){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===t));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="tab-"+t.dataset.tab))}let tech=e.target.closest("[data-tech]");if(tech){let p=country(state.player);if(p.tech>=10){alert("La tecnología ya alcanzó el nivel máximo de este prototipo (10).")}else if(p.treasury>=10){p.treasury-=10;p.tech=Math.min(10,p.tech+1);log("Se financia investigación en "+["administración","agricultura","industria","infraestructura"][+tech.dataset.tech]+". Nivel tecnológico general: "+p.tech+".")}else alert("Fondos insuficientes.")}});
-$("worldmap").addEventListener("click",e=>{let el=e.target.closest("[data-country]");if(el){state.selected=el.dataset.country;render()}});
+$("worldmap").addEventListener("click",e=>{let el=e.target.closest("[data-country]");if(el){const chosen=country(el.dataset.country);if(chosen){state.selected=chosen.name;render()}else{$("orderResult").textContent="Este país aún no está incluido en la simulación de esta versión."}}});
 function advanceCalendar(){const step=state.turnLength==="month"?1:state.turnLength==="quarter"?3:12;state.month+=step;while(state.month>12){state.month-=12;state.year++}state.turn++}
 function resolveTurn(){const beforeYear=state.year,beforeMonth=state.month;advanceCalendar();const report=[],phase=[];
 const months=state.turnLength==="month"?1:state.turnLength==="quarter"?3:12;
