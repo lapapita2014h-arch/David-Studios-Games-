@@ -29,3 +29,14 @@ El adaptador `historia-estrategica-v2/modules/campaign-adapter.js` conecta regla
 
 ## Siguiente hito técnico
 Migrar el balance económico de los turnos con una conversión explícita de escalas, después de validar la integración actual en navegador. Mantener los guardados antiguos compatibles y comparar resultados de campaña antes/después.
+
+
+### Balance económico por periodo en la campaña v2
+
+La campaña v2 delega ahora el cálculo de ingresos de cada turno en
+`calculateCampaignPeriodBalance`, expuesto mediante el adaptador de campaña.
+Se conserva deliberadamente la escala histórica del prototipo
+(`industria × meses / 18 × factor`) y el redondeo a dos decimales. Esto evita
+que la adopción del motor modular cambie de golpe el ritmo económico de las
+partidas existentes. La población, alimentos, estabilidad, tributos y decisiones
+de IA permanecen en la simulación v2 mientras se migran por separado.
