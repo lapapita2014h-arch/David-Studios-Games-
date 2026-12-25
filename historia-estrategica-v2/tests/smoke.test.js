@@ -314,3 +314,36 @@ test("la configuración de campaña inicia el país, año y reglas elegidos", ()
   assert.equal(state.campaignLength, "long");
   assert.equal(state.countries.filter((country) => country.overlord).length, 0);
 });
+
+
+test("el HTML no contiene identificadores duplicados ni referencias inexistentes", () => {
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "hay identificadores HTML duplicados");
+
+  const references = [
+    ...gameScript.matchAll(/\$\(["']([^"']+)["']\)/g),
+    ...gameScript.matchAll(/getElementById\(["']([^"']+)["']\)/g)
+  ].map((match) => match[1]);
+
+  for (const id of references) assert.ok(ids.includes(id), "falta el elemento #" + id);
+});
+
+test("los nombres y perfiles cargados se escapan antes de mostrarse como HTML", () => {
+  const game = createGame();
+  const hostile = '<img src=x onerror=alert(1)>';
+  const state = game.api.getState();
+  state.countries[0].name = hostile;
+  state.countries[0].ai = hostile;
+  state.player = hostile;
+  state.selected = hostile;
+
+  game.api.render();
+  assert.ok(game.document.getElementById("selectedInfo").innerHTML.includes("&lt;img"));
+  assert.ok(!game.document.getElementById("selectedInfo").innerHTML.includes("<img"));
+  assert.ok(game.document.getElementById("countryInfo").innerHTML.includes("&lt;img"));
+
+  game.api.openCampaignSetup("Campaña de prueba", 1836);
+  const options = game.document.getElementById("setupCountry").innerHTML;
+  assert.ok(options.includes("&lt;img"));
+  assert.ok(!options.includes("<img"));
+});
