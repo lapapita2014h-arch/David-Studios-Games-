@@ -498,6 +498,8 @@ test("la IA nacional conserva objetivos y las últimas ocho decisiones", () => {
 
   for (let turn = 0; turn < 11; turn++) game.api.resolveTurn();
   assert.equal(ecuador.aiMemory.length, 8);
+  assert.match(game.document.getElementById("selectedInfo").innerHTML, /Historial reciente/);
+  assert.equal((game.document.getElementById("selectedInfo").innerHTML.match(/<li>/g) || []).length, 3);
 
   assert.equal(game.api.restoreSavedState(JSON.stringify(game.api.getState())), true);
   const restored = game.api.getState().countries.find((country) => country.name === "Ecuador");
