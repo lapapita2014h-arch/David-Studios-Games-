@@ -97,7 +97,7 @@ Una función solo pasa a la campaña principal cuando:
 - no convierte datos desconocidos en datos ficticios;
 - sus interacciones principales han sido probadas en navegador real o automatizado.
 
-El último estado conocido de CI en el historial de trabajo tenía fallos en los flujos de comprobación y publicación. Los registros antiguos no pudieron recuperarse; por tanto, no se considera que la rama esté validada hasta obtener una ejecución nueva satisfactoria.
+El flujo de comprobaciones del commit `ebd32f2` terminó correctamente: pruebas de simulación y pruebas de navegador móvil pasaron. El flujo independiente de publicación de GitHub Pages falló; no se afirma que haya una nueva versión publicada. La validación automatizada usa dobles para MapLibre/PixiJS y fixtures de geoBoundaries, por lo que aún no equivale a una prueba de cartografía real en vivo.
 
 ## 7. Estado conocido de los componentes
 
@@ -105,8 +105,9 @@ El último estado conocido de CI en el historial de trabajo tenía fallos en los
 |---|---|
 | Mapa mundial ADM0 basado en geoBoundaries | Implementado en el prototipo SVG; depende de conexión y no es histórico |
 | Carga de provincias ADM1 | Implementada; cobertura y geometrías dependen de la fuente |
-| Laboratorio MapLibre + PixiJS | Creado; aún aislado y no validado en navegador |
+| MapLibre en mapa principal | Integrado; pruebas de navegador y móvil superadas con fuentes simuladas; pendiente validación de datos en vivo y rendimiento |
 | Godot 4.8 | Evaluación futura; no integrado |
+| PixiJS en mapa principal | Integrado como overlay de marcadores; falta validación visual con biblioteca real y más capas de juego |
 | Asesor local | Demostración heurística; no es un LLM conectado |
 | IA externa y especialistas | Arquitectura definida; proveedor y servidor aún no conectados |
 | Fronteras específicas de las seis eras | Pendientes de integrar y verificar por periodo |
@@ -114,13 +115,11 @@ El último estado conocido de CI en el historial de trabajo tenía fallos en los
 
 ## 8. Orden de implementación
 
-1. Recuperar CI verde y estabilizar pruebas de navegador.
-2. Integrar MapLibre en una rama controlada, manteniendo un respaldo funcional y verificando selección de países.
-3. Añadir PixiJS como capa sincronizada para marcadores y elementos estratégicos.
-4. Incorporar datos ADM1 y territorios por era con procedencia y fechas.
-5. Completar el modelo político y la resolución de órdenes/turnos.
-6. Construir el servidor seguro y conectar el primer proveedor de IA; después añadir especialistas y recuperación de contexto.
-7. Evaluar Godot solo cuando la versión web tenga una base estable y exista una razón técnica demostrable para migrar.
+1. Validar cartografía en vivo, cobertura mundial, licencias y rendimiento de MapLibre/PixiJS en dispositivos reales.
+2. Integrar datos ADM1 y territorios por era con procedencia y fechas.
+3. Completar el modelo político y la resolución de órdenes/turnos.
+4. Construir el servidor seguro y conectar el primer proveedor de IA; después añadir especialistas y recuperación de contexto.
+5. Evaluar Godot solo cuando la versión web tenga una base estable y exista una razón técnica demostrable para migrar.
 
 ## 9. Referencias oficiales
 
