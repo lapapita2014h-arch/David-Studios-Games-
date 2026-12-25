@@ -40,3 +40,12 @@ Se conserva deliberadamente la escala histórica del prototipo
 que la adopción del motor modular cambie de golpe el ritmo económico de las
 partidas existentes. La población, alimentos, estabilidad, tributos y decisiones
 de IA permanecen en la simulación v2 mientras se migran por separado.
+
+
+### Sistemas sociales modulares
+
+La campaña v2 delega consumo y reservas en `src/food.js`, crecimiento demográfico
+en `src/population.js` y efectos de escasez/tesoro sobre estabilidad en
+`src/stability.js`. El adaptador traduce los factores de dificultad y duración
+del turno sin cambiar las reglas previas. Las decisiones de IA, tributos y
+penalizaciones propias de estados dependientes siguen en la capa de campaña.
