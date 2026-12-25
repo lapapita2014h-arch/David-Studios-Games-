@@ -251,24 +251,28 @@ test("una negociación rechazada por umbral o fondos no cambia la partida", () =
   assert.equal(player.treasury, 29);
 });
 
-test("la diplomacia autónoma registra una propuesta rechazada y su coste", () => {
+test("la diplomacia autónoma registra propuestas rechazadas sin tocar el tesoro del jugador", () => {
   const game = createGame();
   const state = game.api.getState();
-  const ecuador = state.countries.find((country) => country.name === "Ecuador");
+  state.player = "México";
   const france = state.countries.find((country) => country.name === "Francia");
+  const portugal = state.countries.find((country) => country.name === "Portugal");
   france.treasury = 20;
   france.industry = 0;
-  france.relations = Object.fromEntries(state.countries.filter((country) => country.name !== "Francia" && country.name !== "Ecuador").map((country) => [country.name, -100]));
-  france.relations.Ecuador = -10;
-  ecuador.relations.Francia = -10;
+  france.relations = Object.fromEntries(state.countries.filter((country) => country.name !== "Francia" && country.name !== "Portugal" && country.name !== "México").map((country) => [country.name, -100]));
+  france.relations.Portugal = -10;
+  portugal.relations.Francia = -10;
+  const player = state.countries.find((country) => country.name === state.player);
+  const playerTreasury = player.treasury;
 
   game.api.resolveTurn();
 
   assert.equal(france.treasury, 18);
-  assert.equal(france.relations.Ecuador, -12);
-  assert.equal(ecuador.relations.Francia, -12);
+  assert.equal(france.relations.Portugal, -12);
+  assert.equal(portugal.relations.Francia, -12);
+  assert.equal(player.treasury, playerTreasury + player.industry / 18);
   assert.ok(france.diplomaticHistory.some((entry) => entry.action === "Propuesta de cooperación rechazada"));
-  assert.ok(ecuador.diplomaticHistory.some((entry) => entry.action === "Rechazó una propuesta de cooperación"));
+  assert.ok(portugal.diplomaticHistory.some((entry) => entry.action === "Rechazó una propuesta de cooperación"));
 });
 
 test("el guardado conserva dependencias y perfil previo, y rechaza ciclos dañados", () => {
