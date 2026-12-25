@@ -480,7 +480,7 @@ loadMapLibreWorldMap().catch(error=>{
  console.warn("MapLibre no disponible; se activa el mapa SVG de respaldo:",error);
  $("mapStage").style.display="none";$("worldmap").style.display="block";
  $("mapNote").textContent="MapLibre no pudo iniciarse ("+error.message+"). Se usa el mapa SVG de respaldo con fronteras ADM0 de geoBoundaries.";
- loadRealWorldMap();
+ if(typeof fetch==="function")loadRealWorldMap();
 });
 
 (()=>{
