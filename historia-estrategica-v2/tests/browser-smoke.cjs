@@ -162,6 +162,14 @@ const { chromium } = require("playwright");
     await page.locator('#nav button[data-tab="world"]').click();
     await page.locator("#mapNote").getByText(/Mapa histórico de referencia 1936/).waitFor();
     await page.locator("#mapNote").getByText(/PixiJS activa/).waitFor();
+    const mapCheck = await page.evaluate(() => ({
+      layers: Object.keys(window.__testMap.layers || {}),
+      features: window.__testMap.sources["strategic-countries"].data.features.map(f => f.properties)
+    }));
+    assert.ok(mapCheck.layers.includes("country-labels"), "el mapa histórico debe mostrar nombres de territorios");
+    assert.ok(mapCheck.features.some(p => p.strategicName === "Ethiopia" && p.territoryName === "Ethiopia (Italy)"), "Etiopía debe aparecer independiente en la referencia 1936");
+    assert.ok(mapCheck.features.some(p => p.strategicName === "Iraq" && p.territoryName === "Mesopotamia (GB)"), "Mesopotamia debe reasignarse a Iraq");
+    assert.ok(mapCheck.features.some(p => p.strategicName === "Austria"), "Austria debe separarse visualmente de Alemania");
     await page.evaluate(() => window.__testMap.emitLayerClick({strategicName:"Ecuador",territoryName:"Ecuador",sourceYear:1938,sourceLicense:"GPL-3.0"}));
     assert.match(await page.locator("#selectedInfo").innerText(), /Ecuador/);
 
