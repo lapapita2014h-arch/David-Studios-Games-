@@ -38,8 +38,10 @@ El modelo de datos debe distinguir estados soberanos, imperios, colonias, protec
 ### Provincias y datos territoriales
 
 - Usar ADM1: provincias, estados y equivalentes; no sumar cantones, municipios o distritos para inflar el número de provincias.
-- Inventario actual de la interfaz: **56 países seleccionables para dirigir** y **79 catálogos administrativos ADM1**. La última ampliación añadió 20 países y 20 catálogos con 516 nombres de divisiones de primer nivel; el inventario total de divisiones es aproximado y debe contarse desde los datos validados, no tratarse como cobertura cartográfica completa. Son plantillas y catálogos de referencia; no significan que todas las divisiones tengan geometría verificada, datos históricos propios o simulación provincial jugable.
+- Inventario local comprobado en el código: **56 países seleccionables para dirigir**, **74 catálogos de divisiones administrativas** y **1.750 nombres de divisiones**. El total incluye distintos tipos equivalentes de primer nivel (por ejemplo, estados, regiones, cantones y países constituyentes), por lo que no se deben llamar a todos «provincias». Son listas de referencia; algunas necesitan actualización temporal y no todas tienen geometría local ni datos propios de población, economía o recursos.
 - Cada división debe conservar país, nombre, geometría, nivel administrativo, fecha de referencia, fuente y licencia.
+- El explorador permite buscar países y divisiones por nombre, elegir el país por su ISO al cargar el catálogo externo y seleccionar una división tanto desde la lista como desde su polígono en el mapa. La selección muestra procedencia, año y licencia disponibles; no inventa estadísticas que la fuente no proporciona.
+- La carga mundial usa geoBoundaries `gbOpen` para ADM1 y descarga las geometrías simplificadas por lotes. La cobertura depende de cada país, su versión y su licencia; la carga no convierte automáticamente las 1.750 entradas locales en provincias históricas jugables.
 - Para selección territorial se mostrarán, cuando existan datos fiables: población, economía, recursos, propietario, control y cambios territoriales.
 - Propiedad jurídica y control efectivo son atributos distintos.
 - Si un dato no existe o no está verificado, mostrarlo como desconocido; nunca inventarlo.
@@ -85,7 +87,7 @@ La IA debe ser real y verificable. El asesor local actual es una ayuda heurísti
 
 ### IA diplomática autónoma del simulador
 
-- Los países no jugables con perfil diplomático pueden iniciar propuestas de cooperación económica durante la resolución del turno.
+- Los países no jugables con perfil diplomático pueden iniciar propuestas de cooperación económica durante la resolución del turno. No se permite que la IA negocie usando al país del jugador como contraparte, y cada país NPC participa como máximo en una propuesta por turno.
 - La selección del socio considera las relaciones en ambos sentidos; la aceptación depende de la relación bilateral, la estabilidad y el tesoro del destinatario.
 - Si se acepta, ambos gobiernos aportan 3 unidades, aumentan sus reservas alimentarias y mejoran sus relaciones; si se rechaza, el proponente asume un coste de 2 unidades y las relaciones se deterioran.
 - La iniciativa y su resultado se registran en el historial diplomático de ambos países y aparecen en el informe del turno.
@@ -114,7 +116,9 @@ La rama incorpora una base física de relieve mediante teselas OpenTopoMap y con
 | Componente | Estado honesto |
 |---|---|
 | Cartografía de seis presets | Capas distintas 1815/1914/1938/1945/1994/Natural Earth 2026 sobre OpenTopoMap; varias fechas son aproximaciones y requieren revisión histórica |
-| Carga de provincias ADM1 | Implementada; cobertura y geometrías dependen de la fuente |
+| Catálogos administrativos locales | 74 catálogos y 1.750 nombres de divisiones; cobertura/tipo/fecha requieren validación individual |
+| Carga geométrica ADM1 | Implementada vía geoBoundaries `gbOpen`; cobertura y geometrías dependen del país y de la fuente |
+| Selección de divisiones en mapa | Polígonos ADM1 seleccionables y resaltado de la unidad activa; sin estadísticas provinciales ficticias |
 | MapLibre en mapa principal | Integrado; metadatos de procedencia y licencia visibles al seleccionar; pendiente validación visual real y rendimiento |
 | Godot 4.8 | Evaluación futura; no integrado |
 | PixiJS en mapa principal | Integrado como overlay de marcadores; falta validación visual con biblioteca real y más capas de juego |
