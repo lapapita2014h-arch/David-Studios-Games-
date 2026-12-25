@@ -426,9 +426,11 @@ async function initPixiOverlay(){
 function chooseMapCountry(properties){
  const name=properties?.strategicName||properties?.shapeName||properties?.shapeGroup;
  if(!name)return;
+ const sourceYear=properties?.sourceYear||"año no indicado";
+ const sourceLicense=properties?.sourceLicense||"licencia no indicada";
  const chosen=country(name);
- if(chosen){state.selected=chosen.name;render();updateSelectedCountryLayer()}
- else $("orderResult").textContent="Este territorio ("+name+") aún no está incluido en la simulación de esta versión.";
+ if(chosen){state.selected=chosen.name;render();updateSelectedCountryLayer();$("mapNote").textContent="Territorio seleccionado: "+name+". Límite ADM0 de referencia: "+sourceYear+". Licencia del dato: "+sourceLicense+". Fuente: geoBoundaries gbOpen."}
+ else {$("orderResult").textContent="Este territorio ("+name+") aún no está incluido en la simulación de esta versión."; $("mapNote").textContent="Territorio: "+name+". Límite ADM0 de referencia: "+sourceYear+". Licencia del dato: "+sourceLicense+". Fuente: geoBoundaries gbOpen."}
 }
 async function loadMapLibreWorldMap(){
  const note=$("mapNote"),fallback=$("worldmap");
@@ -454,7 +456,7 @@ async function loadMapLibreWorldMap(){
    if(!response.ok)throw new Error("HTTP "+response.status);
    const collection=await response.json();
    if(!Array.isArray(collection.features))throw new Error("GeoJSON sin features");
-   return collection.features.map(feature=>({...feature,properties:{...(feature.properties||{}),strategicName:feature.properties?.shapeName||feature.properties?.shapeGroup||item.boundaryName,strategicISO:item.boundaryISO,sourceName:item.boundaryName,sourceYear:item.boundaryYearRepresented||null}}));
+   return collection.features.map(feature=>({...feature,properties:{...(feature.properties||{}),strategicName:feature.properties?.shapeName||feature.properties?.shapeGroup||item.boundaryName,strategicISO:item.boundaryISO,sourceName:item.boundaryName,sourceYear:item.boundaryYearRepresented||item.boundaryYear||null,sourceLicense:item.boundaryLicense||"Licencia no especificada",sourceId:item.boundaryID||null,sourceUrl:item.simplifiedGeometryGeoJSON}}));
   }));
   for(const result of settled){if(result.status==="fulfilled"){features.push(...result.value);received++}else failed++}
   note.textContent="MapLibre: fronteras reales "+Math.min(i+batch.length,countries.length)+"/"+countries.length+"; registros recibidos "+received+".";
@@ -469,7 +471,7 @@ async function loadMapLibreWorldMap(){
  strategicMap.on("mouseleave","country-fill",()=>{strategicMap.getCanvas().style.cursor=""});
  strategicMapReady=true;fallback.style.display="none";$("mapStage").style.display="block";
  updateSelectedCountryLayer();
- note.textContent="MapLibre activo: "+features.length+" polígonos ADM0; "+received+" registros recibidos de "+countries.length+" países/territorios; "+failed+" registros no disponibles. Fronteras contemporáneas de geoBoundaries gbOpen. El mapa base usa teselas de demostración.";
+ note.textContent="MapLibre activo: "+features.length+" polígonos ADM0; "+received+" registros recibidos de "+countries.length+" países/territorios; "+failed+" registros no disponibles. Límites contemporáneos geoBoundaries gbOpen; cada selección muestra su año y licencia. El estilo de teselas actual es solo de demostración.";
  await initPixiOverlay();
 }
 $("zoomIn").onclick=()=>{if(strategicMap)strategicMap.zoomTo(Math.min(9,strategicMap.getZoom()+0.7),{duration:250});else{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")}};
