@@ -4,6 +4,21 @@
  */
 import { investInfrastructure, calculateCampaignPeriodBalance } from "../src/economy.js";
 import { createDiplomaticProposal } from "../src/diplomacy.js";
+import { calculateFoodBalance } from "../src/food.js";
+import { calculatePopulationGrowth } from "../src/population.js";
+import { calculateStabilityBalance } from "../src/stability.js";
+
+export function calculateCampaignFood(country, months, foodUseFactor) {
+  return calculateFoodBalance(country, months, foodUseFactor);
+}
+
+export function calculateCampaignPopulation(country, months, growthFactor) {
+  return calculatePopulationGrowth(country, months, growthFactor);
+}
+
+export function calculateCampaignStability(country, options) {
+  return calculateStabilityBalance(country, options);
+}
 
 export function calculateCampaignPeriod(player, months, incomeFactor) {
   return calculateCampaignPeriodBalance(player, months, incomeFactor);
@@ -60,6 +75,9 @@ if (typeof window !== "undefined") {
   window.HistoryEconomyAdapter = Object.freeze({
     investCampaignInfrastructure,
     calculateCampaignPeriod,
+    calculateCampaignFood,
+    calculateCampaignPopulation,
+    calculateCampaignStability,
     proposeCampaignDiplomacy
   });
 }
