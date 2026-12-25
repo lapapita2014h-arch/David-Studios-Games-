@@ -77,8 +77,13 @@ const { chromium } = require("playwright");
 
     await page.locator('#nav button[data-tab="world"]').click();
     await page.locator('#worldmap [data-country="Colombia"]').click();
-    await page.locator("#next").click();
-    await page.locator("#closeTurnReport").click();
+    await page.locator("#next").evaluate((button) => button.click());
+    await page.locator("#turnReport.open").waitFor();
+    await page.locator("#closeTurnReport").evaluate((button) => button.click());
+    await page.waitForFunction(() => {
+      const saved = JSON.parse(localStorage.getItem("historia-estrategica-autosave-v1") || "null");
+      return saved && saved.game && saved.game.turn === 2;
+    });
     assert.match(await page.locator("#date").innerText(), /Turno 2/);
     assert.match(await page.locator("#selectedInfo").innerText(), /Pagó tributo/);
 
