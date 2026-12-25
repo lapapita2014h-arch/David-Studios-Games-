@@ -185,6 +185,14 @@ const { chromium } = require("playwright");
     assert.equal(await page.locator("#adminLevelSelect").inputValue(), "ADM1");
     assert.equal(await page.locator("#adminGeoMap path").count(), 2);
     assert.match(await page.locator("#adminCountNote").innerText(), /2 divisiones ADM1/);
+    assert.equal(await page.locator("#adminCountrySelect").inputValue(), "ECU");
+    await page.locator("#adminSearch").fill("Azuay");
+    assert.equal(await page.locator("#provinceList .country").count(), 1);
+    await page.locator("#adminSearch").fill("");
+    await page.locator("#countrySearch").fill("Canadá");
+    assert.equal(await page.locator("#countries .country").count(), 1);
+    assert.match(await page.locator("#countryCount").innerText(), /1 de 56/);
+    await page.locator("#countrySearch").fill("");
 
     await page.locator('#nav button[data-tab="economy"]').click();
     const industryBefore = Number(await page.locator("#economyInfo .tile:nth-child(2) h2").innerText());
