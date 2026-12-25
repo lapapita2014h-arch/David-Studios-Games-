@@ -60,6 +60,19 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
 .turn-shade.open{display:flex}.turn-modal{width:min(760px,100%);max-height:92dvh;overflow:auto;background:#172832;border:1px solid #9b8050;border-radius:12px;padding:18px;box-shadow:0 20px 70px #000b}
 .turn-modal h2{font:24px Georgia,serif;color:var(--gold);margin:0}.turn-sub{color:var(--muted);font-size:12px;margin:4px 0 14px}.turn-phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turn-phase{background:#20343e;border:1px solid var(--line);border-radius:7px;padding:10px}.turn-phase strong{display:block;color:var(--gold);margin-bottom:4px}.turn-phase span{font-size:12px;color:#c5d0cf}.turn-events{margin-top:12px;background:#111e25;border-radius:7px;padding:10px;max-height:240px;overflow:auto}.turn-events p{font-size:12px;margin:0 0 7px;color:#d1d9d6}.turn-actions{display:flex;justify-content:flex-end;margin-top:12px}
 @media(max-width:560px){.turn-phases{grid-template-columns:1fr}}
+
+.advisor-fab{position:fixed;right:18px;bottom:18px;z-index:45;width:58px;height:58px;border-radius:50%;padding:0;background:linear-gradient(145deg,#d9b65f,#88652d);border:2px solid #f3d58c;box-shadow:0 7px 24px #0009;color:#17232a;font-size:26px;font-weight:900}
+.advisor-panel{position:fixed;z-index:46;right:18px;bottom:88px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 120px));display:none;flex-direction:column;background:#142630;border:1px solid #9b8050;border-radius:12px;box-shadow:0 18px 55px #000b;overflow:hidden}
+.advisor-panel.open{display:flex}.advisor-head{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line);background:#20343e}
+.advisor-bolt{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#d8b56d;color:#17232a;font-size:22px;font-weight:900}
+.advisor-head strong{display:block;color:var(--gold)}.advisor-head small{color:var(--muted);font-size:11px}.advisor-head button{margin-left:auto}
+.advisor-context{padding:8px 11px;background:#192e38;color:#a9b5b7;font-size:11px;border-bottom:1px solid var(--line)}
+.advisor-messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.advisor-msg{max-width:92%;padding:9px 11px;border-radius:9px;background:#263d47;border:1px solid #3a5661;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.advisor-msg.user{align-self:flex-end;background:#594a2f;border-color:#9b8050}.advisor-msg.assistant{align-self:flex-start}
+.advisor-compose{padding:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:7px;background:#182b34}
+.advisor-compose textarea{resize:vertical;min-height:42px;max-height:110px;background:#0f2029;color:var(--ink);border:1px solid #526a72;border-radius:7px;padding:9px;font:inherit}
+.advisor-actions{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 9px;background:#182b34}.advisor-actions button{font-size:11px;padding:6px 8px}
 </style>
 </head>
 <body><div class="shell">
@@ -98,6 +111,15 @@ button,select,input{font:inherit;color:inherit}button{background:#2a414c;border:
  <div class="setup-actions"><button id="setupCancel">Cancelar</button><button class="primary" id="setupStart">Iniciar campaña</button></div>
 </div></div>
 
+
+<button class="advisor-fab" id="advisorOpen" aria-label="Abrir asesor de IA" title="Asesor estratégico">⚡</button>
+<section class="advisor-panel" id="advisorPanel" aria-label="Asesor estratégico" aria-hidden="true">
+<div class="advisor-head"><div class="advisor-bolt">⚡</div><div><strong>Asesor estratégico</strong><small id="advisorStatus">Asistencia local · modelo externo no conectado</small></div><button id="advisorClose" aria-label="Cerrar asesor">×</button></div>
+<div class="advisor-context" id="advisorContext">Contexto: campaña, país y situación actuales.</div>
+<div class="advisor-messages" id="advisorMessages"><div class="advisor-msg assistant">Puedo ayudarte a redactar órdenes, analizar la situación de tu país y pensar estrategias. ¿Qué quieres conseguir?</div></div>
+<div class="advisor-actions"><button data-advisor-prompt="Dame tres órdenes útiles para mi país en esta situación.">Sugerir órdenes</button><button data-advisor-prompt="Analiza los puntos débiles de mi país y cómo mejorarlos.">Analizar mi país</button><button data-advisor-prompt="Ayúdame a redactar una instrucción personalizada para esta partida.">Crear instrucción</button></div>
+<form class="advisor-compose" id="advisorForm"><textarea id="advisorInput" placeholder="Pregunta o escribe tu propia instrucción..." rows="2"></textarea><button class="primary" type="submit">Enviar</button></form>
+</section>
 <div class="turn-shade" id="turnReport" role="dialog" aria-modal="true" aria-labelledby="turnReportTitle"><div class="turn-modal"><h2 id="turnReportTitle">Informe de resolución</h2><div class="turn-sub" id="turnReportSub">Resumen del turno</div><div class="turn-phases" id="turnPhaseCards"></div><div class="turn-events" id="turnEventList"></div><div class="turn-actions"><button class="primary" id="closeTurnReport">Continuar campaña</button></div></div></div>
 <div class="stats" id="stats"></div>
 <div class="layout">
@@ -215,6 +237,27 @@ $("setupStart").onclick=()=>{const y=Number($("setupDate").value);if(!Number.isI
 let zoom=1;$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};$("zoomOut").onclick=()=>{zoom=Math.max(.7,zoom-.1);$("maplands").setAttribute("transform","translate(450 260) scale("+zoom+") translate(-450 -260)")};
 $("layer").onchange=e=>{document.querySelectorAll(".land").forEach(el=>{el.style.fill=e.target.value==="terrain"?"#6d7761":e.target.value==="resources"?"#82734e":""})};
 render();
+
+(()=>{
+const panel=$("advisorPanel"),messages=$("advisorMessages"),input=$("advisorInput");
+const open=()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false");$("advisorContext").textContent="Campaña: "+state.scenario+" · "+state.year+" · País: "+state.player;input.focus()};
+const close=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true")};
+$("advisorOpen").addEventListener("click",open);$("advisorClose").addEventListener("click",close);
+const addMessage=(text,who)=>{const el=document.createElement("div");el.className="advisor-msg "+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight};
+const reply=(raw)=>{
+const q=raw.toLowerCase(),p=country(state.player),weak=[];
+if(p.treasury<25)weak.push("tesoro limitado");if(p.food<30)weak.push("reservas alimentarias bajas");if(p.stability<50)weak.push("estabilidad política frágil");if(p.industry<35)weak.push("industria poco desarrollada");
+if(q.includes("orden")||q.includes("instrucción")||q.includes("instruccion")||q.includes("qué pongo")||q.includes("que pongo")||q.includes("redact"))return "Puedes escribir una orden propia para tu campaña. Ejemplo:\n«Prioriza infraestructura, mejora la producción de alimentos y conserva una reserva del tesoro para emergencias. Evita deteriorar las relaciones con los países vecinos».\n\nEste chat te ayuda a redactarla, pero no ejecuta órdenes automáticamente ni usa un modelo externo.";
+if(q.includes("debil")||q.includes("analiza")||q.includes("situación")||q.includes("situacion"))return "Diagnóstico de "+p.name+": "+(weak.length?weak.join(", "):"sin debilidades críticas en los indicadores básicos")+".\n\nPrioridades: asegurar alimentos y estabilidad; invertir gradualmente en industria; mantener fondos para imprevistos; mejorar relaciones diplomáticas.";
+if(q.includes("diplom")||q.includes("vecin")||q.includes("acuerdo"))return "Define qué buscas: comercio, estabilidad o cooperación. Orden posible:\n«Busca acuerdos comerciales con países vecinos, evita tensiones innecesarias y mejora relaciones antes de asumir compromisos». Puedes personalizarla.";
+if(q.includes("econom")||q.includes("industr")||q.includes("tesoro")||q.includes("alimento"))return "Consejo para "+p.name+": tesoro "+p.treasury+", industria "+p.industry+", alimentos "+p.food+"/100. Evita gastar todo el tesoro. Prioriza alimentos si bajan las reservas y combina infraestructura con inversiones graduales.";
+if(q.includes("guerra")||q.includes("conflicto")||q.includes("militar"))return "Antes de una crisis, evalúa estabilidad, economía y relaciones exteriores. Orden prudente:\n«Refuerza la estabilidad interna, busca una salida diplomática y prepara planes de contingencia». No simula operaciones militares detalladas.";
+return "Puedo ayudarte con economía, diplomacia, estabilidad, desarrollo y redacción de órdenes. Tu país, "+p.name+", tiene tesoro "+p.treasury+", industria "+p.industry+", alimentos "+p.food+"/100 y estabilidad "+p.stability+"%.\n\nPrueba «Dame tres órdenes útiles» o escribe tu objetivo. Nota: asistente local de demostración; aún no hay un modelo de IA conectado.";
+};
+const send=value=>{const q=value.trim();if(!q)return;addMessage(q,"user");addMessage(reply(q),"assistant");input.value=""};
+$("advisorForm").addEventListener("submit",e=>{e.preventDefault();send(input.value)});
+document.querySelectorAll("[data-advisor-prompt]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.advisorPrompt)));
+})();
 
 /* Control del menú principal */
 (()=>{
