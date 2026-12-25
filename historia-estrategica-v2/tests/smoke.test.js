@@ -83,7 +83,7 @@ function createGame() {
   });
 
   vm.runInContext(
-    gameScript + "\n;globalThis.__gameTest = { getState: () => state, resolveTurn, restoreSavedState, render, openCampaignSetup };",
+    gameScript + "\n;globalThis.__gameTest = { getState: () => state, resolveTurn, restoreSavedState, render, openCampaignSetup, createSaveEnvelope, parseSaveEnvelope, recoverAutoSave };",
     context,
     { timeout: 1500 }
   );
@@ -475,4 +475,50 @@ test("las campañas largas aparecen en su sección de partidas", () => {
 
   assert.match(game.document.getElementById("longSaves").innerHTML, /Campaña extensa/);
   assert.match(game.document.getElementById("continueSaves").innerHTML, /Campaña extensa/);
+});
+
+
+test("el autoguardado se actualiza al cambiar el estado y conserva un formato versionado", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  state.year = 1842;
+  state.turn = 19;
+  game.api.render();
+
+  const raw = game.localStorage.getItem("historia-estrategica-autosave-v1");
+  assert.ok(raw, "no se creó el autoguardado");
+  const envelope = JSON.parse(raw);
+  assert.equal(envelope.format, "historia-estrategica-save");
+  assert.equal(envelope.version, 1);
+  assert.equal(envelope.game.year, 1842);
+  assert.equal(envelope.game.turn, 19);
+});
+
+test("los archivos exportados se pueden leer y los formatos futuros o dañados se rechazan", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  state.year = 1901;
+  const envelope = game.api.createSaveEnvelope(state);
+  const restored = game.api.parseSaveEnvelope(JSON.stringify(envelope));
+  assert.equal(restored.year, 1901);
+  assert.equal(restored.player, "Ecuador");
+
+  const legacy = game.api.parseSaveEnvelope(JSON.stringify(state));
+  assert.equal(legacy.year, 1901);
+  assert.throws(
+    () => game.api.parseSaveEnvelope(JSON.stringify({ format: "historia-estrategica-save", version: 99, game: state })),
+    /compatible/
+  );
+  assert.throws(() => game.api.parseSaveEnvelope("{archivo dañado"), SyntaxError);
+});
+
+test("se puede recuperar el autoguardado sin perder la compatibilidad con guardados rápidos", () => {
+  const game = createGame();
+  const state = game.api.getState();
+  state.year = 1848;
+  game.api.render();
+  state.year = 1850;
+
+  assert.equal(game.api.recoverAutoSave(), true);
+  assert.equal(game.api.getState().year, 1848);
 });
