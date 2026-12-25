@@ -144,7 +144,7 @@ test("el módulo de alimentación conserva las reglas de consumo y producción",
   const result = calculateFoodBalance(country, 3, 1.2);
   assert.equal(result.report.foodNeed, 80);
   assert.equal(result.report.productionBonus, 2);
-  assert.equal(result.country.food, 0 + 50 + 2 - 80 + 2 < 0 ? 0 : 0);
+  assert.equal(result.country.food, 0);
   assert.equal(country.food, 50);
   assert.throws(() => calculateFoodBalance(country, 0, 1), /inválidos/);
 });
