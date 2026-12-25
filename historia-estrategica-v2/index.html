@@ -541,18 +541,7 @@ const strategicCapitalMarkers=[
 function worldProject(lon,lat){const x=(lon+180)/360*900;const clamped=Math.max(-85,Math.min(85,lat));const y=(85-clamped)/170*520;return [x,y]}
 function worldRingPath(ring){if(!Array.isArray(ring)||ring.length<4)return "";return ring.map((pt,i)=>{const [x,y]=worldProject(pt[0],pt[1]);return (i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)}).join(" ")+" Z"}
 function worldGeometryPath(g){if(!g)return "";if(g.type==="Polygon")return (g.coordinates||[]).map(worldRingPath).join(" ");if(g.type==="MultiPolygon")return (g.coordinates||[]).flatMap(poly=>poly.map(worldRingPath)).join(" ");return ""}
-async function loadRealWorldMap(){
- const layer=$("maplands");layer.innerHTML='<text x="450" y="255" text-anchor="middle" fill="#d5e0e5" font-size="18">Cargando mapa histórico de referencia 1936…</text>';
- try{
-  const features=await loadHistorical1936Features(),paths=[];
-  for(const feature of features){const d=worldGeometryPath(feature.geometry);if(!d)continue;const p=feature.properties||{};paths.push('<path class="land world-country" style="fill:'+esc(p.strategicColor||historicalColor(p.strategicName))+'" data-country="'+esc(p.strategicName)+'" data-iso="'+esc(p.territoryName)+'" d="'+d+'" fill-rule="evenodd"><title>'+esc(p.territoryName)+' · '+esc(p.strategicName)+'</title></path>')}
-  if(!paths.length)throw new Error("La fuente histórica no entregó geometrías dibujables");
-  layer.innerHTML='<g class="world-grid" stroke="#49616a" stroke-width=".7" opacity=".5"><path d="M0 130H900 M0 260H900 M0 390H900 M225 0V520 M450 0V520 M675 0V520"/></g>'+paths.join("");
-  $("mapNote").textContent="Mapa histórico de referencia 1936: "+features.length+" polígonos. Base vectorial 1938 con ajustes iniciales para Etiopía, Mesopotamia/Iraq y Austria; contorno de Austria aproximado. Fuente: historical-basemaps, licencia GPL-3.0.";
-  layer.querySelectorAll(".world-country").forEach(el=>el.addEventListener("click",()=>chooseMapCountry({strategicName:el.dataset.country,territoryName:el.dataset.iso,sourceYear:1938,sourceLicense:HISTORICAL_MAP_LICENSE})));
- }catch(error){layer.innerHTML='<text x="450" y="245" text-anchor="middle" fill="#f2d7a0" font-size="17">No se pudo cargar el mapa histórico.</text><text x="450" y="275" text-anchor="middle" fill="#d5e0e5" font-size="12">'+esc(error.message)+'</text>';$("mapNote").textContent="Error al cargar cartografía histórica: "+error.message}
-}
-function updateSelectedCountryLayer(){
+async function updateSelectedCountryLayer(){
  if(!strategicMapReady||!strategicMap)return;
  strategicMap.setPaintProperty("country-fill","fill-color",["case",["==",["get","strategicName"],state.selected],"#d0a451",["get","strategicColor"]]);
  strategicMap.setPaintProperty("country-fill","fill-outline-color",["case",["==",["get","strategicName"],state.selected],"#ffe2a1","#c2b58e"]);
@@ -596,7 +585,7 @@ function chooseMapCountry(properties){
  else {$("orderResult").textContent="El territorio "+territory+" (entidad: "+name+") aún no está incluido como país jugable en esta versión."; $("mapNote").textContent="Territorio: "+territory+" · entidad política: "+name+". Geometría base: "+sourceYear+". Fuente: historical-basemaps con correcciones de época. Licencia: "+sourceLicense+"."}
 }
 const HISTORICAL_DATASETS={
- 1836:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1815.geojson",sourceYear:1815,label:"Referencia histórica 1815 · aproximación para 1836",note:"La fuente disponible más cercana es 1815; no representa con exactitud las fronteras de 1836."},
+ 1836:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1815.geojson",sourceYear:1815,label:"1836 · aproximación cartográfica basada en 1815",note:"Se muestra una sola capa de referencia de 1815; no es una reconstrucción exacta de 1836 y sus fronteras no deben interpretarse como exactas."},
  1914:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1914.geojson",sourceYear:1914,label:"Mapa histórico 1914",note:"Base histórica de 1914; deben verificarse los límites coloniales y territorios disputados."},
  1936:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1938.geojson",sourceYear:1938,label:"Referencia histórica 1938 · aproximación para 1936",note:"Base 1938 con correcciones iniciales para Etiopía, Iraq y Austria; no es una reconstrucción exacta de 1936."},
  1945:{url:"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_1945.geojson",sourceYear:1945,label:"Mapa histórico 1945",note:"Base histórica de 1945; algunos cambios de soberanía y ocupaciones requieren revisión."},
