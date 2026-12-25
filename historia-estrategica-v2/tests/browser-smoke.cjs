@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
   const webRoot = path.join(__dirname, "..");
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     const filePath = path.resolve(webRoot, relative);
     if (!filePath.startsWith(webRoot + path.sep) && filePath !== path.join(webRoot, "index.html")) {
       response.writeHead(403); response.end("Forbidden"); return;
