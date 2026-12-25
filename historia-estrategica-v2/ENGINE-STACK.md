@@ -135,6 +135,7 @@ La rama incorpora ahora un mapa histórico interactivo en MapLibre basado en `wo
 - Fuente de geometrías: historical-basemaps, archivo `world_1938.geojson`, de André Ourednik y colaboradores.
 - Licencia de los datos: GNU GPL-3.0. La atribución y la licencia deben mantenerse visibles en las distribuciones del mapa.
 - Correcciones preliminares de campaña 1936: Etiopía se trata como independiente, Mesopotamia se identifica como Iraq y Austria se separa visualmente de Alemania.
+- Los territorios se colorean por entidad política y tienen etiquetas con su nombre histórico; al seleccionarlos se distingue el territorio del poder soberano/administrador.
 - La geometría de Austria se aproxima con geoBoundaries contemporáneo; no se afirma que sea un límite histórico certificado.
 - Pendiente: verificar cada cambio de soberanía y frontera ocurrido entre 1930 y 1938, así como colonias, mandatos, protectorados, territorios disputados y estados con reconocimiento limitado.
 
