@@ -106,13 +106,13 @@ Una función solo pasa a la campaña principal cuando:
 - no convierte datos desconocidos en datos ficticios;
 - sus interacciones principales han sido probadas en navegador real o automatizado.
 
-El commit `afd6603` terminó correctamente las pruebas de simulación y navegador móvil, incluida la aceptación de un acuerdo diplomático autónomo. En el commit `aa7be25`, las pruebas de simulación ya pasaron con un caso adicional de rechazo diplomático; la comprobación móvil de ese commit sigue en ejecución. La publicación de GitHub Pages continúa fallando y GitHub no está entregando registros descargables del trabajo, por lo que no se puede atribuir una causa confirmada ni afirmar que haya una versión publicada. El usuario ya indicó que seleccionó GitHub Actions como origen de Pages; no se debe pedirle que repita ese ajuste sin nueva evidencia. La validación automatizada usa dobles para MapLibre/PixiJS y fixtures de geoBoundaries, por lo que aún no equivale a una prueba visual real de la cartografía.
+La rama incorpora ahora un mapa histórico interactivo en MapLibre basado en `world_1938.geojson` de historical-basemaps (licencia GPL-3.0), con ajustes iniciales para representar Etiopía independiente, Mesopotamia como Iraq y Austria separada de Alemania. El contorno de Austria se aproxima con geoBoundaries contemporáneo. **No es todavía una reconstrucción exacta de 1 de enero de 1936**: faltan revisar otros cambios de 1930–1938, territorios dependientes, fronteras disputadas y las fechas de soberanía. La interfaz identifica la base 1938 y las correcciones para no presentar el dato como exacto. La comprobación móvil del commit que incorpora este mapa debe terminar antes de darla por validada. La publicación de GitHub Pages continúa fallando y GitHub no está entregando registros descargables del trabajo, por lo que no se puede atribuir una causa confirmada ni afirmar que haya una versión publicada. El usuario ya indicó que seleccionó GitHub Actions como origen de Pages; no se debe pedirle que repita ese ajuste sin nueva evidencia.
 
 ## 7. Estado conocido de los componentes
 
 | Componente | Estado honesto |
 |---|---|
-| Mapa mundial ADM0 basado en geoBoundaries | Integrado en MapLibre con respaldo SVG; catálogo vivo comprobado; fechas y licencias por territorio; no es mapa histórico |
+| Mapa histórico de referencia 1936 | MapLibre con base historical-basemaps 1938 y correcciones iniciales para Etiopía, Iraq y Austria; interactivo, pero aún no es una reconstrucción completa y exacta de 1936 |
 | Carga de provincias ADM1 | Implementada; cobertura y geometrías dependen de la fuente |
 | MapLibre en mapa principal | Integrado; metadatos de procedencia y licencia visibles al seleccionar; pendiente validación visual real y rendimiento |
 | Godot 4.8 | Evaluación futura; no integrado |
@@ -129,6 +129,14 @@ El commit `afd6603` terminó correctamente las pruebas de simulación y navegado
 3. Completar el modelo político y la resolución de órdenes/turnos.
 4. Construir el servidor seguro y conectar el primer proveedor de IA; después añadir especialistas y recuperación de contexto.
 5. Evaluar Godot solo cuando la versión web tenga una base estable y exista una razón técnica demostrable para migrar.
+
+### Cartografía histórica integrada
+
+- Fuente de geometrías: historical-basemaps, archivo `world_1938.geojson`, de André Ourednik y colaboradores.
+- Licencia de los datos: GNU GPL-3.0. La atribución y la licencia deben mantenerse visibles en las distribuciones del mapa.
+- Correcciones preliminares de campaña 1936: Etiopía se trata como independiente, Mesopotamia se identifica como Iraq y Austria se separa visualmente de Alemania.
+- La geometría de Austria se aproxima con geoBoundaries contemporáneo; no se afirma que sea un límite histórico certificado.
+- Pendiente: verificar cada cambio de soberanía y frontera ocurrido entre 1930 y 1938, así como colonias, mandatos, protectorados, territorios disputados y estados con reconocimiento limitado.
 
 ## 9. Referencias oficiales
 
