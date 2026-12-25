@@ -6,6 +6,9 @@ import {
 } from "../src/engine.js";
 import { calculateAnnualBalance, calculateCampaignPeriodBalance, constructProject, investInfrastructure } from "../src/economy.js";
 import { createDiplomaticProposal } from "../src/diplomacy.js";
+import { calculateFoodBalance } from "../src/food.js";
+import { calculatePopulationGrowth } from "../src/population.js";
+import { calculateStabilityBalance } from "../src/stability.js";
 
 test("crea una campaña con país y año válidos", () => {
   const state = createGame("ECU", 1836);
@@ -134,4 +137,32 @@ test("el balance modular por periodo conserva la escala económica de v2", () =>
   assert.equal(difficult.report.income, 12.48);
   assert.equal(annual.country.treasury, 97.33);
   assert.equal(country.treasury, 80);
+});
+
+test("el módulo de alimentación conserva las reglas de consumo y producción", () => {
+  const country = { population: 1000, food: 50, industry: 40 };
+  const result = calculateFoodBalance(country, 3, 1.2);
+  assert.equal(result.report.foodNeed, 80);
+  assert.equal(result.report.productionBonus, 2);
+  assert.equal(result.country.food, 0 + 50 + 2 - 80 + 2 < 0 ? 0 : 0);
+  assert.equal(country.food, 50);
+  assert.throws(() => calculateFoodBalance(country, 0, 1), /inválidos/);
+});
+
+test("el crecimiento demográfico depende de reservas y respeta seis decimales", () => {
+  const country = { population: 1200, food: 30 };
+  const fed = calculatePopulationGrowth(country, 12, 1.1);
+  const shortage = calculatePopulationGrowth({ ...country, food: 10 }, 12, 1.1);
+  assert.equal(fed.report.growth, 13.2);
+  assert.equal(shortage.report.growth, 4.62);
+  assert.equal(country.population, 1200);
+});
+
+test("la estabilidad aplica escasez, recuperación y déficit sin superar límites", () => {
+  const shortage = calculateStabilityBalance({ food: 10, stability: 40 }, { months: 3, stabilityPenaltyFactor: 1.25 });
+  const recovery = calculateStabilityBalance({ food: 60, stability: 94 }, { months: 12, stabilityPenaltyFactor: 1 });
+  const deficit = calculateStabilityBalance({ food: 30, stability: 1 }, { months: 1, stabilityPenaltyFactor: 1, treasuryNegative: true });
+  assert.equal(shortage.country.stability, 38);
+  assert.equal(recovery.country.stability, 96);
+  assert.equal(deficit.country.stability, 0);
 });
