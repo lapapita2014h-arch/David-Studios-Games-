@@ -182,6 +182,7 @@ test("vasallo, títere y satélite exigen relaciones y cobran el coste correcto"
     assert.equal(target.overlord, "Ecuador");
     assert.equal(target.subjectType, item.type);
     assert.equal(target.previousAi, "diplomático");
+    assert.match(game.document.getElementById("subjectInfo").innerHTML, new RegExp("tributo " + item.tribute + "/turno"));
     assert.equal(moneyBefore - player.treasury, item.cost);
 
     target.treasury = 10;
