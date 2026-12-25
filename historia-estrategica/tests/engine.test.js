@@ -4,7 +4,7 @@ import {
   createGame, build, reformEducation, startResearch, completeResearch,
   proposeDiplomacy, advanceYear, getPowerScore
 } from "../src/engine.js";
-import { calculateAnnualBalance, constructProject } from "../src/economy.js";
+import { calculateAnnualBalance, constructProject, investInfrastructure } from "../src/economy.js";
 import { createDiplomaticProposal } from "../src/diplomacy.js";
 
 test("crea una campaña con país y año válidos", () => {
@@ -111,4 +111,15 @@ test("el motor aplica el balance económico modular al completar investigación 
   const before = state.countries.ECU.treasury;
   const next = advanceYear(state);
   assert.equal(next.countries.ECU.treasury - before, 90 + 12 * 4 + 40);
+});
+
+
+test("la inversión modular conserva límites y valida tesoro", () => {
+  const country = { treasury: 20, industry: 98 };
+  const updated = investInfrastructure(country);
+  assert.equal(updated.treasury, 5);
+  assert.equal(updated.industry, 100);
+  assert.equal(country.treasury, 20);
+  assert.throws(() => investInfrastructure({ treasury: 14, industry: 20 }), /Fondos insuficientes/);
+  assert.throws(() => investInfrastructure({ treasury: 100, industry: 100 }), /límite/);
 });
